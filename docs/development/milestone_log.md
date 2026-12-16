@@ -8,7 +8,8 @@
 | M04.0 Baseline verification | Completed and approved | Clean develop, Android emulator connected, analysis clean, one starter widget test passed |
 | M04.1 Application foundation | Reviewed and approved | FitPulseApp extraction, starter counter, instructions, architecture plan and two widget tests |
 | M04.2 Dependencies and assets | Reviewed and approved | Three direct packages, four static Inter fonts, licence and bundle verification |
-| M04.3 Colours and typography | Implemented and verified, awaiting review | Centralised tokens, Inter on the counter, contrast calculations and scaling checks |
+| M04.3 Colours and typography | Reviewed and approved | Centralised tokens, Inter on the counter, contrast calculations and scaling checks |
+| M04.4 Light and Dark themes | Implemented and verified, awaiting review | Material themes, Appearance, Provider and local persistence |
 
 ## AI assistance on 17 December 2026
 
@@ -43,3 +44,10 @@ to one without visible overflow. Four screenshots were saved outside Git in
 Documents/FitPulse-evidence/M04.3. The original 1.0 setting was restored.
 Bundle and widget tests checked Inter registration and selection separately
 from visual inspection. Full theme management remains planned for M04.4.
+
+For M04.4 Codex implemented [theme selection](theme_implementation.md),
+added 14 tests and documented the results. The existing scaling test caught
+a capped counter title, so the flexible header was retained. Analysis was
+clean and all 27 tests passed. Codex built and installed the debug APK,
+verified both modes across offline cold restarts, captured ten screenshots
+outside Git and restored emulator connectivity and font scale.

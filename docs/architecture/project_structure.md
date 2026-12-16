@@ -2,8 +2,8 @@
 
 ## Application foundation (M04.1)
 
-- `lib/main.dart` starts Flutter with `runApp(const FitPulseApp())`.
-- `lib/app.dart` owns the MaterialApp title, temporary styling and private counter
+- `lib/main.dart` restores appearance before starting FitPulseApp.
+- `lib/app.dart` owns the MaterialApp title, theme binding and private counter
   page. The counter uses local widget state and is temporary.
 - `test/widget_test.dart` checks the title and counter increment.
 
@@ -19,9 +19,16 @@ the font manifest and files.
 - `lib/core/theme/app_colors.dart` defines the brand, theme, module and status colours.
 - `lib/core/theme/app_typography.dart` maps Inter roles to Material TextTheme.
 - `lib/core/constants/app_dimensions.dart` supplies spacing and component sizes.
-- The counter uses light tokens and Inter. Tests mirror these directories under
+- The counter uses theme tokens and Inter. Tests mirror these directories under
   `test/core/`. See the [design system](../development/design_system.md) for
-  contrast limits and typography. Theme switching remains planned.
+  contrast limits and typography.
+
+## Implemented in M04.4
+
+`lib/core/theme/app_theme.dart` defines Material themes. Under
+`lib/features/settings/`, the Appearance view uses the Provider-supplied
+ThemeViewModel which delegates to ThemePreferencesRepository. The standalone
+route is temporary until More is implemented. See [theme implementation](../development/theme_implementation.md).
 
 ## Planned layout
 

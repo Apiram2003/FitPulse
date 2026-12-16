@@ -1,8 +1,9 @@
 # FitPulse design system
 
-M04.3 applies Inter and selected light tokens to the temporary counter.
-Dark tokens are defined and tested. Complete themes, Provider switching
-and persistence belong to M04.4.
+M04.4 applies both Material 3 themes with Inter, Provider switching and
+local persistence. See [theme implementation](theme_implementation.md).
+Essential outlines use secondary text colours. Dark error messages use
+amber with explicit text to preserve contrast. The palette below is unchanged.
 
 ## Contrast and usage
 
