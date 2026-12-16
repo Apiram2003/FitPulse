@@ -1,0 +1,69 @@
+# FitPulse project structure
+
+## Implemented in M04.1
+
+- `lib/main.dart` starts Flutter with `runApp(const FitPulseApp())`.
+- `lib/app.dart` owns the MaterialApp title, starter theme and private counter
+  page. The counter uses local widget state and is temporary.
+- `test/widget_test.dart` checks the title and counter increment.
+
+## Planned layout
+
+Create these directories only as real code needs them.
+
+```text
+lib/
+  core/
+    constants/
+    theme/
+    routes/
+    services/
+    utils/
+    widgets/
+  features/
+    auth/
+    dashboard/
+    workout/
+    nutrition/
+    health/
+    goals/
+    analytics/
+    profile/
+    settings/
+    sync/
+    guest/
+```
+
+Within each feature, add views, widgets, viewmodels, models and repositories
+as needed. Keep feature-specific widgets beside their views. Put genuinely
+shared controls such as confirmation dialogs in core/widgets. Use core/routes
+for centralised Navigator routes and access guards.
+
+## Planned dependencies
+
+Views → ViewModels → repository contracts → data through repository implementations.
+
+- Views render state and forward actions. They have no Firebase calls.
+- ChangeNotifier ViewModels validate actions and expose loading, result and
+  error states. They depend on repository contracts and feature models.
+- Repository implementations use data sources, map records to models and
+  expose cache and pending-write status. They do not depend on Flutter views.
+- Data sources handle SDK calls or local asset reads. Shared infrastructure
+  belongs in core/services. Keep models independent of presentation.
+
+At the app root, Provider will supply shared services and repositories.
+Scope ViewModels to their consumers and recreate user-scoped state when
+accounts change. Bind guest views to local demo data only.
+
+M05 will introduce Firebase according to approved contracts. Firebase Auth
+will supply identity for user-owned Firestore paths. Enforce ownership with
+rules and gate personal access on email verification and profile completion.
+Firestore persistence will support offline work with stable IDs. Show pending
+writes separately from confirmed server state.
+
+## Planned testing
+
+Mirror features and shared code under test/ as coverage grows. Unit-test
+calculations, ViewModels and repositories with controlled dependencies.
+Widget-test rendering, navigation and access restrictions. Use integration_test/
+and manual Android checks for complete flows, account changes and offline sync.

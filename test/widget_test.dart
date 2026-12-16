@@ -8,12 +8,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:fitpulse/main.dart';
+import 'package:fitpulse/app.dart';
 
 void main() {
+  testWidgets('FitPulse starts with the application title', (tester) async {
+    await tester.pumpWidget(const FitPulseApp());
+
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.title, 'FitPulse');
+    expect(find.text('FitPulse'), findsOneWidget);
+  });
+
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const FitPulseApp());
 
     // Verify that our counter starts at 0.
     expect(find.text('0'), findsOneWidget);
