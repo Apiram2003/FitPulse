@@ -1,9 +1,9 @@
 # FitPulse project structure
 
-## Implemented in M04.1
+## Application foundation (M04.1)
 
 - `lib/main.dart` starts Flutter with `runApp(const FitPulseApp())`.
-- `lib/app.dart` owns the MaterialApp title, starter theme and private counter
+- `lib/app.dart` owns the MaterialApp title, temporary styling and private counter
   page. The counter uses local widget state and is temporary.
 - `test/widget_test.dart` checks the title and counter increment.
 
@@ -12,11 +12,21 @@
 The [dependency and asset inventory](../development/dependencies_and_assets.md)
 tracks the packages available for future integration. Flutter bundles four
 Inter weights and their licence from `assets/fonts/`. The asset test checks
-the font manifest and files. The starter theme still uses its default font.
+the font manifest and files.
+
+## Implemented in M04.3
+
+- `lib/core/theme/app_colors.dart` defines the brand, theme, module and status colours.
+- `lib/core/theme/app_typography.dart` maps Inter roles to Material TextTheme.
+- `lib/core/constants/app_dimensions.dart` supplies spacing and component sizes.
+- The counter uses light tokens and Inter. Tests mirror these directories under
+  `test/core/`. See the [design system](../development/design_system.md) for
+  contrast limits and typography. Theme switching remains planned.
 
 ## Planned layout
 
-Create these directories only as real code needs them.
+The target layout includes the implemented constants and theme directories.
+Add remaining directories only as real code needs them.
 
 ```text
 lib/

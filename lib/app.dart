@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'core/constants/app_dimensions.dart';
+import 'core/theme/app_colors.dart';
+import 'core/theme/app_typography.dart';
+
 class FitPulseApp extends StatelessWidget {
   const FitPulseApp({super.key});
 
@@ -8,7 +12,11 @@ class FitPulseApp extends StatelessWidget {
     const title = 'FitPulse';
     return MaterialApp(
       title: title,
-      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+      theme: ThemeData(
+        fontFamily: AppTypography.fontFamily,
+        textTheme: AppTypography.textTheme,
+        scaffoldBackgroundColor: AppColors.lightBackground,
+      ),
       home: const _CounterPage(title: title),
     );
   }
@@ -35,27 +43,64 @@ class _CounterPageState extends State<_CounterPage> {
 
   @override
   Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
-      ),
-      body: Center(
+      body: SafeArea(
         child: Column(
-          mainAxisAlignment: .center,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+            ColoredBox(
+              color: AppColors.lightSurface,
+              child: Padding(
+                padding: const EdgeInsets.all(AppDimensions.screenPadding),
+                child: Text(
+                  widget.title,
+                  style: text.headlineMedium!.copyWith(
+                    color: AppColors.lightPrimaryText,
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(AppDimensions.screenPadding),
+                  child: Column(
+                    children: [
+                      Text(
+                        'You have pushed the button this many times:',
+                        textAlign: TextAlign.center,
+                        style: text.bodyLarge!.copyWith(
+                          color: AppColors.lightSecondaryText,
+                        ),
+                      ),
+                      const SizedBox(height: AppDimensions.space8),
+                      Text(
+                        '$_counter',
+                        style: text.displaySmall!.copyWith(
+                          color: AppColors.lightPrimaryText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(AppDimensions.screenPadding),
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: FloatingActionButton(
+                  backgroundColor: AppColors.lightButton,
+                  foregroundColor: AppColors.lightButtonText,
+                  onPressed: _incrementCounter,
+                  tooltip: 'Increment',
+                  child: const Icon(Icons.add),
+                ),
+              ),
             ),
           ],
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
       ),
     );
   }

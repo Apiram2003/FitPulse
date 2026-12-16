@@ -7,7 +7,8 @@
 | M03 UI/UX design planning | Approved | Design decisions only |
 | M04.0 Baseline verification | Completed and approved | Clean develop, Android emulator connected, analysis clean, one starter widget test passed |
 | M04.1 Application foundation | Reviewed and approved | FitPulseApp extraction, starter counter, instructions, architecture plan and two widget tests |
-| M04.2 Dependencies and assets | Implemented and verified, awaiting review | Three direct packages, four static Inter fonts, licence and bundle verification |
+| M04.2 Dependencies and assets | Reviewed and approved | Three direct packages, four static Inter fonts, licence and bundle verification |
+| M04.3 Colours and typography | Implemented and verified, awaiting review | Centralised tokens, Inter on the counter, contrast calculations and scaling checks |
 
 ## AI assistance on 17 December 2026
 
@@ -32,3 +33,13 @@ built with Java native-access and SDK XML warnings. SHA-256 checks matched
 all five bundled files to the official archive. On emulator-5554, a cold
 launch showed FitPulse and tapping increment changed the counter. No
 visual Inter rendering check was performed. Theme integration remains pending.
+
+For M04.3 Codex implemented the [design system](design_system.md) tokens,
+styled the temporary counter, calculated contrast and added ten tests.
+Formatting and analysis passed. All 13 tests passed, including the original
+three. The debug APK built with a Java native-access warning. On emulator-5554
+both 1.0 and 2.0 font scales showed the title and counter changing from zero
+to one without visible overflow. Four screenshots were saved outside Git in
+Documents/FitPulse-evidence/M04.3. The original 1.0 setting was restored.
+Bundle and widget tests checked Inter registration and selection separately
+from visual inspection. Full theme management remains planned for M04.4.
