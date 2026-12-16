@@ -7,6 +7,13 @@
   page. The counter uses local widget state and is temporary.
 - `test/widget_test.dart` checks the title and counter increment.
 
+## Implemented in M04.2
+
+The [dependency and asset inventory](../development/dependencies_and_assets.md)
+tracks the packages available for future integration. Flutter bundles four
+Inter weights and their licence from `assets/fonts/`. The asset test checks
+the font manifest and files. The starter theme still uses its default font.
+
 ## Planned layout
 
 Create these directories only as real code needs them.
