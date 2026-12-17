@@ -48,4 +48,37 @@ void main() {
       expect(find.text('FitPulse'), findsOneWidget);
     });
   }
+
+  testWidgets('Guest Mode clears navigation stack and restricts personal Profile access', (t) async {
+    await t.pumpWidget(const FitPulseApp());
+    await t.tap(find.text('Continue as Guest'));
+    await t.pumpAndSettle();
+
+    expect(find.text('Guest'), findsOneWidget);
+    final nav = t.state<NavigatorState>(find.byType(Navigator));
+    expect(nav.canPop(), isFalse);
+
+    await t.tap(find.text('More'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Profile'));
+    await t.pumpAndSettle();
+
+    expect(find.text('Account required'), findsOneWidget);
+    expect(find.text('Create Account'), findsOneWidget);
+    expect(find.text('Sign In'), findsOneWidget);
+    expect(find.text('Continue as Guest'), findsOneWidget);
+
+    await t.tap(find.text('Continue as Guest'));
+    await t.pumpAndSettle();
+    expect(find.text('Account required'), findsNothing);
+
+    await nav.maybePop();
+    await t.pumpAndSettle();
+    expect(find.text('Dashboard'), findsOneWidget);
+
+    await nav.maybePop();
+    await t.pumpAndSettle();
+    expect(find.text('Sign In'), findsOneWidget);
+    expect(find.text('Guest'), findsNothing);
+  });
 }

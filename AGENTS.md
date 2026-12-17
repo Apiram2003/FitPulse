@@ -62,3 +62,68 @@ Show N/A for no applicable goals. Never present this as a medical score.
 - Never store plaintext passwords or commit credentials, signing secrets or
   personal health data. Obtain explicit approval before Firebase deployment
   or remote database changes.
+
+## Autonomous Development and Testing Workflow
+
+For every approved milestone on the authorised branch (`feature/m04-ui-foundation`):
+
+### Autonomous responsibilities
+- Inspect existing implementation and verify Git/storage/tooling baseline first.
+- Implement all approved requirements while reusing existing architecture,
+  design system, and reusable components.
+- Run `flutter analyze --no-pub`, unit tests, widget tests, local emulator
+  integration tests, and applicable Firestore security regression tests.
+- Automate Android Emulator interactions using ADB, `uiautomator`, Flutter
+  integration tests, or other supported tools; automatically build, install,
+  launch, and test the application.
+- Identify, diagnose, fix, and retest defects; capture screenshots and test
+  outputs automatically.
+- Update technical documentation and `docs/development/milestone_log.md`,
+  recording AI contributions accurately.
+- Stage only relevant files, commit verified changes, push to the approved
+  GitHub branch, and verify that local and remote commit hashes match.
+
+### Minimising owner intervention
+- Automate all scenarios that can be reliably automated before requesting
+  owner assistance.
+- Request owner intervention only when genuinely required: credentials or
+  sensitive account access, external email verification requiring owner
+  interaction, CAPTCHA/MFA, hosted database or security configuration changes,
+  billing or destructive operations, or tests that cannot be reliably automated.
+- Never bypass security controls or expose credentials.
+
+### Automated testing standards
+- Verify positive/negative scenarios, input validation, CRUD, navigation and
+  route protection, authentication/session handling, guest restrictions, user
+  data isolation, loading/empty/success/error states, offline/sync behaviour,
+  Light/Dark themes, responsive layouts/accessibility, and regression.
+- Never report an unexecuted test as passed.
+- Clearly distinguish fake repository tests, local emulator integration tests,
+  Android UI automation, and actual hosted Firebase testing.
+
+### Evidence collection
+- Save milestone evidence under
+  `%USERPROFILE%\Documents\FitPulse-evidence\<milestone>\`.
+- Capture meaningful screenshots, test outputs, build results, security
+  verification, and Git verification.
+- Exclude passwords, authentication tokens, reset links, private credentials,
+  and unnecessary personal information. Never fabricate missing evidence.
+
+### Safety and scope
+- Work only within the currently approved milestone and do not proceed to the
+  next milestone without owner approval.
+- Preserve existing verified functionality, `.vscode/`, and unrelated owner files.
+- Maintain the Firebase Spark no-cost plan; do not change hosted Firebase
+  rules, indexes, billing, authentication providers, or production data without
+  explicit approval.
+- Do not merge branches or silently remove approved requirements.
+
+### Final milestone report
+Provide a 16-point milestone report covering: (1) baseline verification,
+(2) implemented requirements, (3) changed files, (4) automated test results and
+counts, (5) Android Emulator verification, (6) security verification,
+(7) bugs identified and fixed, (8) evidence filenames and locations,
+(9) documentation updates, (10) AI contribution record, (11) Git commit hash,
+(12) remote branch verification, (13) final working tree status,
+(14) remaining limitations and blockers, (15) any unavoidable owner actions,
+and (16) readiness for the next milestone.

@@ -3,13 +3,13 @@
 ## 1. Scope and Status
 
 - **Milestone:** M06.5 Final Authentication Integration and Verification
-- **Status:** Local verification complete; hosted Firebase testing pending owner approval.
+- **Status:** Complete (local automated & owner-hosted verified; see `docs/development/hosted_authentication_verification.md` and `docs/development/android_ui_automation.md`).
 - **Branch:** `feature/m04-ui-foundation`
 - **Firebase Project (normal/release builds):** `fitpulse-apiram` (`1:818525826040:android:1c967ada79a0b3a29b040d`)
 - **Local Emulator Project:** `demo-fitpulse` (Auth `10.0.2.2:9099`, Firestore `10.0.2.2:8080`, strictly gated behind `kDebugMode && bool.fromEnvironment('USE_FIREBASE_EMULATOR')` and debug-only `android/app/src/debug/res/xml/network_security_config.xml`).
 - **Firestore Rules SHA-256:** `DAC87B41112B54C787B0D1822A281DFCCE17101A209DB0F3E1F9B21F6FA2C6F0` (unchanged).
 
-## 2. Confirmed Defects Fixed During M06.5 Review
+## 2. Confirmed Defects Fixed During M06.5 Review & Closure
 
 1. **Pending/cached profile reads could bypass server confirmation (`lib/features/profile/repositories/profile_repository.dart`)**
    - `FirestoreProfileRepository.fetchProfile` previously called `get()` with default cache-fallback behaviour.
@@ -19,13 +19,18 @@
    - Fixed `WelcomeScreen` to observe `AuthSessionController?`, automatically route restored sessions (`/verify-email`, `/profile-setup`, `/main`), and display `ErrorStateWidget` + `Retry` on `recoverableError` while preserving `Continue as Guest`.
 3. **Debug-only emulator connectivity (`lib/core/services/firebase_initialisation_service.dart`, `android/app/src/debug/AndroidManifest.xml`, `android/app/src/debug/res/xml/network_security_config.xml`)**
    - Added a compile-time `USE_FIREBASE_EMULATOR` debug hook (`kDebugMode` required) and debug-only cleartext exception strictly for `10.0.2.2`, `127.0.0.1`, and `localhost`. Normal and release builds never connect to local emulators.
+4. **BUG-AUTH-001 unverified check message & session-expired mapping (`lib/features/auth/viewmodels/auth_session_controller.dart`, `lib/features/auth/models/auth_models.dart`)**
+   - Updated `AuthSessionController.checkVerification()` when `emailVerified == false` to display `"Your email is not verified yet. Please open the verification link in your inbox and try again."` while preserving resend functionality and cooldown.
+   - Mapped `'no-current-user'` to `AuthExceptionCode.sessionExpired` in `AuthErrorMapper.fromFirebaseCode`.
+   - Limitation: the exact hosted `"Unable to complete this request. Please try again."` error observed by the owner before email verification could not be reproduced against the local Auth Emulator (where `reload()` returned `emailVerified == false` cleanly); the hypothesised cause is a transient unmapped `FirebaseAuthException` routed to `AuthExceptionCode.unknown` on `reload()`.
 
 ## 3. Automated Regression Results
 
 - `flutter analyze --no-pub`: **0 issues**
-- `flutter test --no-pub --reporter expanded`: **123/123 passed** (121 existing + 2 new `WelcomeScreen` regression tests)
+- `flutter test --no-pub --reporter expanded`: **125/125 passed** (121 M06.4 baseline + 2 M06.5 `WelcomeScreen` tests + 2 M06.5 `BUG-AUTH-001` & back-navigation/Guest restriction tests)
 - `firestore_rules.test.mjs` (`demo-fitpulse`): **29/29 blocks**, **74 allow + 112 deny = 186 assertions** passed, **0 failed**, **0 skipped**
 - `auth_emulator_integration.test.mjs` (`demo-fitpulse`): **2/2** passed (including atomic profile + initial weight batch commit and rollback)
+- `tool/android_auth_e2e.ps1` (`emulator-5554` + `demo-fitpulse`): **14/14** automated end-to-end checks passed (`android-automation-results.txt`).
 
 ## 4. End-to-End Android Emulator Verification (`emulator-5554` + `demo-fitpulse`)
 

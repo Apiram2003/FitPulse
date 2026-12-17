@@ -23,8 +23,8 @@
 
 - Implemented `AuthRepository` / `FirebaseAuthRepository`, `ProfileRepository` / `FirestoreProfileRepository`, `AuthSessionController` (7 states, profile resolution, `authStateChanges` observer, generation-guarded async safety, 60s resend cooldown, account-switch state clearing), and `AuthErrorMapper`.
 - Wired `RegisterScreen`, `EmailVerificationScreen`, `LoginScreen`, `ForgotPasswordScreen`, `ProfileSetupScreen` (atomic `WriteBatch` onboarding + consent recovery + sign-out), `MainNavigationScreen`, `MoreScreen` logout confirmation, `AppRouter`, `FitPulseApp`, and `main.dart`.
-- **M06.5 Hardening:** `FirestoreProfileRepository.fetchProfile` enforces `Source.server` and rejects `hasPendingWrites`; `WelcomeScreen` auto-navigates on cold-start `restoreSession()` completion and surfaces `recoverableError` retry controls; debug-only `USE_FIREBASE_EMULATOR` hook added for local emulator integration.
-- Hosted end-to-end verification (`M06.5` manual checklist) and Firestore persistent cache isolation (`M09`) remain scheduled before live production use.
+- **M06.5 Hardening & Closure:** `FirestoreProfileRepository.fetchProfile` enforces `Source.server` and rejects `hasPendingWrites`; `WelcomeScreen` auto-navigates on cold-start `restoreSession()` completion and surfaces `recoverableError` retry controls; `BUG-AUTH-001` clarified the unverified email message (`"Your email is not verified yet. Please open the verification link in your inbox and try again."`) and mapped `no-current-user` to `sessionExpired`; debug-only `USE_FIREBASE_EMULATOR` hook and `tool/android_auth_e2e.ps1` established for isolated Android E2E regression testing.
+- M06 is closed locally and owner-hosted verified; Firestore persistent cache isolation (`M09`) and personal CRUD (`M07`) remain scheduled for subsequent milestones.
 
 ## Security Contracts
 

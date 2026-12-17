@@ -200,17 +200,21 @@ tests (including atomic rollback), and 29/29 Firestore security blocks, plus
 Android debug APK verification on `emulator-5554`. Evidence is stored under
 `%USERPROFILE%\Documents\FitPulse-evidence\M06.4\`.
 
-For M06.5 (**Local verification complete, hosted verification pending**),
-following owner approval of M06.4, Google Antigravity reviewed the
-authentication and onboarding implementation, fixed server-only profile
-read enforcement (`Source.server` + `hasPendingWrites` guard in
-`FirestoreProfileRepository.fetchProfile`) and `WelcomeScreen` cold-start
-session restoration / error recovery, added a strictly debug-only
-`USE_FIREBASE_EMULATOR` hook (with debug-only `network_security_config.xml`
-for `10.0.2.2`/`127.0.0.1`/`localhost`), verified 123/123 Flutter tests,
-0 analysis issues, 29/29 Firestore security blocks (186 assertions), and 2/2
-Node emulator integration tests, executed end-to-end Android onboarding/auth
-flows on `emulator-5554` against `demo-fitpulse`, restored the normal
-`fitpulse-apiram` debug APK and Light mode, and documented the manual hosted
-testing checklist in `docs/development/authentication_testing.md`. Evidence is
+For M06.5 (**Complete — local automated & owner-hosted verified**),
+following owner approval of M06.4 and owner-executed hosted Firebase testing
+(12/12 hosted checkpoints verified via ChatGPT screenshots; see
+`docs/development/hosted_authentication_verification.md`), Google Antigravity
+fixed `BUG-AUTH-001` (clear actionable unverified email message in
+`AuthSessionController.checkVerification` and `no-current-user` session-expired
+mapping in `AuthErrorMapper`), verified back-navigation and Guest Mode stack
+isolation (`route_guard_test.dart`), established the reusable Android UI
+automation suite (`tool/android_auth_e2e.ps1`, documented in
+`docs/development/android_ui_automation.md`), verified **125/125** Flutter
+tests, **0** analysis issues, **29/29** Firestore security blocks (**186**
+assertions), **2/2** Node Auth+Firestore emulator integration tests, and
+**14/14** automated Android E2E checks on `emulator-5554` (`demo-fitpulse`),
+and restored the normal `fitpulse-apiram` debug APK and Light mode. Evidence is
 stored under `%USERPROFILE%\Documents\FitPulse-evidence\M06.5\`.
+AI contribution: Google Antigravity assisted with defect diagnosis, regression
+tests, `tool/android_auth_e2e.ps1` automation, emulator verification, and
+documentation updates, all reviewed against actual tool outputs.

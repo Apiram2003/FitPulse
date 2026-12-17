@@ -94,6 +94,7 @@ abstract final class AuthErrorMapper {
       case 'user-token-expired':
       case 'invalid-user-token':
       case 'requires-recent-login':
+      case 'no-current-user':
         return const AuthFailure(
           AuthExceptionCode.sessionExpired,
           'Your session has expired. Please sign in again.',

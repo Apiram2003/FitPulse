@@ -384,7 +384,7 @@ class AuthSessionController extends ChangeNotifier {
       }
       _status = AuthSessionStatus.authenticatedUnverified;
       _infoMessage =
-          'Your email is not verified yet. Open the link in your inbox, then check again.';
+          'Your email is not verified yet. Please open the verification link in your inbox and try again.';
       return false;
     } on AuthFailure catch (e) {
       if (gen != _generation) return false;

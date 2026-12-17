@@ -243,6 +243,16 @@ void main() {
 
       expect(await session.checkVerification(), isFalse);
       expect(session.status, AuthSessionStatus.authenticatedUnverified);
+      expect(session.errorMessage, isNull);
+      expect(
+        session.infoMessage,
+        'Your email is not verified yet. Please open the verification link in your inbox and try again.',
+      );
+
+      // Resend remains available (and cooldown-protected after resend).
+      expect(await session.resendVerificationEmail(), isTrue);
+      expect(await session.resendVerificationEmail(), isFalse);
+      expect(session.errorMessage, contains('Please wait'));
 
       repo.user = const AuthUserSnapshot(
         uid: 'u1',
@@ -252,6 +262,33 @@ void main() {
       );
       expect(await session.checkVerification(), isTrue);
       expect(session.status, AuthSessionStatus.verifiedIncompleteProfile);
+    });
+
+    test('verification error handling distinguishes network, expired, disabled, and unknown failures', () async {
+      final repo = _FakeAuthRepository();
+      final session = AuthSessionController(repo);
+
+      repo.onReload = () async {
+        throw AuthErrorMapper.fromFirebaseCode('user-token-expired');
+      };
+      expect(await session.checkVerification(), isFalse);
+      expect(session.status, AuthSessionStatus.unauthenticated);
+      expect(session.errorMessage, contains('session has expired'));
+
+      repo.onReload = () async {
+        throw AuthErrorMapper.fromFirebaseCode('user-disabled');
+      };
+      expect(await session.checkVerification(), isFalse);
+      expect(session.errorMessage, contains('unavailable'));
+
+      repo.onReload = () async {
+        throw AuthErrorMapper.fromFirebaseCode('internal-error');
+      };
+      expect(await session.checkVerification(), isFalse);
+      expect(
+        session.errorMessage,
+        'Unable to complete this request. Please try again.',
+      );
     });
 
     test('network failure during verification exposes safe error', () async {
