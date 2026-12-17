@@ -2,10 +2,14 @@
 
 ## Status
 
-Local preparation passed. Owner Google sign-in is required before project
-discovery. The Firebase CLI returned no login result and projects:list failed
-to authenticate. No project ID, plan, existing app or database was verified.
-No remote change was made. M05.2 configuration is blocked.
+On 17 December 2026, after owner sign-in, `firebase.cmd login:list --json`
+confirmed a session. A fresh `firebase.cmd projects:list --json` returned
+exactly two accessible projects, `mecanicaldb` and `mechanicaldb-939db`.
+Neither ID nor display name matched FitPulse. Both projects remain untouched.
+Redacted evidence is in `inventory.txt` in the M05.1 evidence folder.
+
+M05.1 is partial pending explicit creation approval. M05.2 configuration
+requires a verified dedicated project and separate authorisation.
 
 ## Verified local baseline
 
@@ -42,17 +46,21 @@ works without modifying permanent PATH. No runtime upgrades or app changes.
 
 ## Owner actions and cost controls
 
-1. Run `firebase.cmd login` locally and complete Google authentication.
-   Keep login links, codes and account output private.
-2. After login, check `firebase.cmd projects:list`. Check for an existing
-   dedicated FitPulse project. Confirm its exact ID with the owner before
-   configuration. Never reuse another app's project. If access is uncertain,
-   verify account and permissions before considering creation.
-3. Only if none exists and the owner explicitly approves creation, open
+Proposed project **FitPulse** uses Spark (Free), Google Analytics disabled
+and billing disabled. For later approval, the Android package is
+`com.fitpulse.fitpulse` and the proposed Firestore region is Mumbai (`asia-south1`).
+
+1. Wait for explicit project creation approval. The preferred ID
+   `fitpulse-apiram` passes the [project ID format checks](https://cloud.google.com/resource-manager/docs/creating-managing-projects)
+   and is absent from the accessible inventory. Global availability remains
+   unconfirmed. No ID was reserved.
+2. After approval, recheck the inventory for duplicates. If still clear, open
    [Firebase Console](https://console.firebase.google.com/), choose Create
-   a project, enter FitPulse, review the unique ID, leave Google Analytics
-   disabled, accept applicable terms and create. Verify the [Spark plan](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans).
-   Do not link billing. No paid services, Storage, Functions or Gemini.
+   a project, enter FitPulse and set the ID to `fitpulse-apiram`. Stop for
+   owner review if unavailable. Leave Google Analytics disabled, review
+   applicable terms and create only the approved project.
+3. Verify the ID and [Spark plan](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans).
+   Keep billing unlinked. No paid services, Storage, Functions or Gemini.
 4. Obtain separate approval before registering the Android app or provisioning
    Firestore. No provider activation, FlutterFire configuration, rule deployment
    or database creation in this milestone.

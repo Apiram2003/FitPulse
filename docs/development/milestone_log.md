@@ -13,7 +13,7 @@
 | M04.5 Reusable UI components | Reviewed and approved | Nine shared components, debug preview and 22 additional tests |
 | M04.6 Navigation and routes | Reviewed and approved | Welcome, local guest shell, More, central routing and access policy |
 | M04.7 Authentication UI | Reviewed and approved | Five forms, validators and guarded route integration |
-| M05.1 Firebase environment | Partial, owner login required | CLI tools installed, project discovery blocked |
+| M05.1 Firebase environment | Partial, awaiting creation approval | CLI authenticated, two unrelated projects, no accessible FitPulse project |
 
 ## AI assistance on 17 December 2026
 
@@ -80,6 +80,10 @@ milestone commit `feat: implement authentication screens and form validation`.
 For M05.1 Codex verified the baseline, installed the official global CLIs,
 reviewed tagged plugin requirements, documented [the environment plan](firebase_environment_setup.md)
 and extended credential ignore patterns. Analysis was clean and 83 tests passed.
-The CLI could not authenticate to list projects. No remote resources or app
+After owner sign-in, Codex independently verified the CLI session and both
+accessible IDs, `mecanicaldb` and `mechanicaldb-939db`. Neither was selected.
+The proposed `fitpulse-apiram` passes format checks. Global availability and
+creation approval remain pending. At the 74437de resume point, analysis and
+all 83 tests passed again. No Firebase resources or app
 configuration changed. Redacted evidence is outside Git in
 `%USERPROFILE%\Documents\FitPulse-evidence\M05.1\`.
