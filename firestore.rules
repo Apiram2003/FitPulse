@@ -141,6 +141,34 @@ service cloud.firestore {
     // Collection 01: users/{uid}
     // -------------------------------------------------------------------------
 
+    function validPreferredWorkoutDays(days) {
+      return days is list &&
+        days.size() <= 7 &&
+        days.toSet().hasOnly(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']) &&
+        days.toSet().size() == days.size();
+    }
+
+    function validGoalMetricUnitPair(metricType, unit) {
+      return (metricType == 'workout_count' && unit == 'sessions') ||
+        (metricType in ['workout_duration_minutes', 'sleep_minutes'] && unit == 'min') ||
+        (metricType == 'calories' && unit == 'kcal') ||
+        (metricType in ['protein_g', 'carbohydrates_g', 'fat_g', 'fibre_g'] && unit == 'g') ||
+        (metricType == 'water_ml' && unit == 'ml') ||
+        (metricType == 'weight_kg' && unit == 'kg');
+    }
+
+    function validGoalTargets(data) {
+      return (data.comparisonType in ['minimum', 'maximum', 'target'] &&
+          'targetValue' in data && isPositiveNumber(data.targetValue) &&
+          isNullablePositiveNumber(data, 'minimumTarget') &&
+          isNullablePositiveNumber(data, 'maximumTarget')) ||
+        (data.comparisonType == 'range' &&
+          'minimumTarget' in data && isPositiveNumber(data.minimumTarget) &&
+          'maximumTarget' in data && isPositiveNumber(data.maximumTarget) &&
+          data.minimumTarget <= data.maximumTarget &&
+          isNullablePositiveNumber(data, 'targetValue'));
+    }
+
     function validUserOptionalValues(data) {
       return (!('dateOfBirth' in data) || data.dateOfBirth == null || isValidDateString(data.dateOfBirth)) &&
         (!('gender' in data) || data.gender == null || data.gender in ['woman', 'man', 'non_binary', 'prefer_not_to_say']) &&
@@ -150,7 +178,7 @@ service cloud.firestore {
         (!('experienceLevel' in data) || data.experienceLevel == null || isValidDifficulty(data.experienceLevel)) &&
         (!('activityLevel' in data) || data.activityLevel == null || data.activityLevel in ['low', 'moderate', 'high']) &&
         (!('workoutLocation' in data) || data.workoutLocation == null || isValidLocation(data.workoutLocation)) &&
-        (!('preferredWorkoutDays' in data) || data.preferredWorkoutDays == null || (data.preferredWorkoutDays is list && data.preferredWorkoutDays.size() <= 7)) &&
+        (!('preferredWorkoutDays' in data) || data.preferredWorkoutDays == null || validPreferredWorkoutDays(data.preferredWorkoutDays)) &&
         (!('preferredWorkoutTime' in data) || data.preferredWorkoutTime == null || isValidTimeString(data.preferredWorkoutTime));
     }
 
@@ -161,8 +189,7 @@ service cloud.firestore {
         isValidDifficulty(data.experienceLevel) &&
         data.activityLevel in ['low', 'moderate', 'high'] &&
         isValidLocation(data.workoutLocation) &&
-        data.preferredWorkoutDays is list &&
-        data.preferredWorkoutDays.size() <= 7;
+        validPreferredWorkoutDays(data.preferredWorkoutDays);
     }
 
     function validUserDocBase(uid) {
@@ -528,8 +555,7 @@ service cloud.firestore {
         function validSleepRecord(create) {
           let data = request.resource.data;
           let inBedMs = data.wakeUpTime.toMillis() - data.bedtime.toMillis();
-          let minBedMinutes = inBedMs / 60000;
-          let maxBedMinutes = (inBedMs + 59999) / 60000;
+          let roundedTimeInBedMinutes = (inBedMs + 30000) / 60000;
           return hasOnlyAllowedKeys([
               'recordId', 'bedtime', 'wakeUpTime', 'sleepDate',
               'awakeDurationMinutes', 'sleepDurationMinutes',
@@ -548,11 +574,9 @@ service cloud.firestore {
             isNonNegativeInt(data.awakeDurationMinutes) &&
             data.awakeDurationMinutes * 60000 <= inBedMs &&
             isPositiveInt(data.sleepDurationMinutes) &&
-            data.sleepDurationMinutes >= minBedMinutes - data.awakeDurationMinutes &&
-            data.sleepDurationMinutes <= maxBedMinutes - data.awakeDurationMinutes &&
+            data.sleepDurationMinutes == roundedTimeInBedMinutes - data.awakeDurationMinutes &&
             (!('sleepQuality' in data) || data.sleepQuality == null ||
-              (data.sleepQuality is int && data.sleepQuality >= 1 && data.sleepQuality <= 5) ||
-              isNonEmptyString(data.sleepQuality, 40)) &&
+              (data.sleepQuality is int && data.sleepQuality >= 1 && data.sleepQuality <= 5)) &&
             isOptionalNullableString(data, 'notes', 1000) &&
             (create ? isServerTimestamp(data.createdAt) : unchanged('createdAt')) &&
             isServerTimestamp(data.updatedAt);
@@ -570,29 +594,12 @@ service cloud.firestore {
 
       match /fitness_goals/{goalId} {
         function validGoalMetricUnit(category, metricType, unit) {
-          return (category == 'workout' && (
-              (metricType == 'workout_count' && unit == 'sessions') ||
-              (metricType == 'workout_duration_minutes' && unit == 'min')
-            )) ||
-            (category == 'nutrition' && (
-              (metricType == 'calories' && unit == 'kcal') ||
-              (metricType in ['protein_g', 'carbohydrates_g', 'fat_g', 'fibre_g'] && unit == 'g')
-            )) ||
-            (category == 'hydration' && metricType == 'water_ml' && unit == 'ml') ||
-            (category == 'sleep' && metricType == 'sleep_minutes' && unit == 'min') ||
-            (category == 'weight' && metricType == 'weight_kg' && unit == 'kg');
-        }
-
-        function validGoalTargets(data) {
-          return (data.comparisonType in ['minimum', 'maximum', 'target'] &&
-              'targetValue' in data && isPositiveNumber(data.targetValue) &&
-              isNullablePositiveNumber(data, 'minimumTarget') &&
-              isNullablePositiveNumber(data, 'maximumTarget')) ||
-            (data.comparisonType == 'range' &&
-              'minimumTarget' in data && isPositiveNumber(data.minimumTarget) &&
-              'maximumTarget' in data && isPositiveNumber(data.maximumTarget) &&
-              data.minimumTarget <= data.maximumTarget &&
-              isNullablePositiveNumber(data, 'targetValue'));
+          return validGoalMetricUnitPair(metricType, unit) &&
+            ((category == 'workout' && metricType in ['workout_count', 'workout_duration_minutes']) ||
+             (category == 'nutrition' && metricType in ['calories', 'protein_g', 'carbohydrates_g', 'fat_g', 'fibre_g']) ||
+             (category == 'hydration' && metricType == 'water_ml') ||
+             (category == 'sleep' && metricType == 'sleep_minutes') ||
+             (category == 'weight' && metricType == 'weight_kg'));
         }
 
         function validFitnessGoal(create) {
@@ -642,9 +649,10 @@ service cloud.firestore {
               'maximumTarget', 'startingValue', 'unit', 'frequency'
             ]) &&
             snap.keys().hasAll(['metricType', 'comparisonType', 'unit', 'frequency']) &&
-            isNonEmptyString(snap.metricType, 60) &&
+            validGoalMetricUnitPair(snap.metricType, snap.unit) &&
             snap.comparisonType in ['minimum', 'maximum', 'range', 'target'] &&
-            isNonEmptyString(snap.unit, 20) &&
+            validGoalTargets(snap) &&
+            isNullablePositiveNumber(snap, 'startingValue') &&
             snap.frequency in ['daily', 'weekly', 'long_term'];
         }
 

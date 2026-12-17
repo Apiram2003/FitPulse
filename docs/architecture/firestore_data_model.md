@@ -43,7 +43,7 @@ erDiagram
 ### 1. `users/{uid}`
 - **Document ID:** Firebase Auth `uid` (immutable).
 - **Required:** `uid`, `fullName` (1..120), `email` (must match `request.auth.token.email`), `profileCompleted` (`bool`), `termsVersion` (`'1.0'`), `termsAcceptedAt` (server `Timestamp`, immutable), `createdAt` (server `Timestamp`, immutable), `updatedAt` (server `Timestamp`).
-- **Optional / Nullable (required once `profileCompleted == true`):** `dateOfBirth` (`YYYY-MM-DD`), `heightCm` (`> 0`), `fitnessObjective` (`general_fitness`, `build_strength`, `improve_endurance`, `manage_weight`, `other`), `experienceLevel` (`beginner`, `intermediate`, `advanced`), `activityLevel` (`low`, `moderate`, `high`), `workoutLocation` (`home`, `gym`, `outdoors`, `no_preference`), `preferredWorkoutDays` (list `<= 7`, may be empty).
+- **Optional / Nullable (required once `profileCompleted == true`):** `dateOfBirth` (`YYYY-MM-DD`), `heightCm` (`> 0`), `fitnessObjective` (`general_fitness`, `build_strength`, `improve_endurance`, `manage_weight`, `other`), `experienceLevel` (`beginner`, `intermediate`, `advanced`), `activityLevel` (`low`, `moderate`, `high`), `workoutLocation` (`home`, `gym`, `outdoors`, `no_preference`), `preferredWorkoutDays` (list `<= 7` of unique `['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']`, may be empty).
 - **Always Optional / Nullable:** `gender` (`woman`, `man`, `non_binary`, `prefer_not_to_say`, or `null`), `preferredWorkoutTime` (`HH:mm` or `null`), `profilePhotoPath` (must be absent or `null` until Storage is authorised).
 - **CRUD:** Read/Create/Update by verified owner; `profileCompleted` cannot revert `true -> false`; Delete denied (recursive cleanup is outside M05.3).
 
@@ -93,8 +93,8 @@ erDiagram
 - **CRUD:** Full CRUD by verified owner with completed profile.
 
 ### 11. `users/{uid}/sleep_records/{recordId}`
-- **Required:** `recordId` (== doc ID, immutable), `bedtime` (`Timestamp`), `wakeUpTime` (`Timestamp > bedtime`), `sleepDate` (`YYYY-MM-DD`), `awakeDurationMinutes` (`int >= 0`, `<= timeInBed`), `sleepDurationMinutes` (`int > 0`, bounded to minute-rounding of `(wakeUpTime - bedtime) - awakeDurationMinutes`), `createdAt` (immutable), `updatedAt`.
-- **Optional / Nullable:** `sleepQuality` (`int 1..5`, string `1..40`, or `null`), `notes` (`<= 1000`).
+- **Required:** `recordId` (== doc ID, immutable), `bedtime` (`Timestamp`), `wakeUpTime` (`Timestamp > bedtime`), `sleepDate` (`YYYY-MM-DD`), `awakeDurationMinutes` (`int >= 0`, `<= timeInBed`), `sleepDurationMinutes` (`int > 0`, exact nearest-minute rounding: `roundedTimeInBedMinutes = (wakeUpTime.toMillis() - bedtime.toMillis() + 30000) / 60000`, `sleepDurationMinutes == roundedTimeInBedMinutes - awakeDurationMinutes`).
+- **Optional / Nullable:** `sleepQuality` (`int` `1..5` or `null`; future UI labels: 1 Very poor, 2 Poor, 3 Fair, 4 Good, 5 Excellent), `notes` (`<= 1000`).
 - **CRUD:** Full CRUD by verified owner with completed profile.
 
 ### 12. `users/{uid}/fitness_goals/{goalId}`
@@ -104,7 +104,7 @@ erDiagram
 
 ### 13. `users/{uid}/goal_history/{historyId}`
 - **Document ID:** `{goalId}_{recordDate}` (`historyId == goalId + '_' + recordDate`).
-- **Required:** `historyId`, `goalId` (1..120), `recordDate` (`YYYY-MM-DD`), `targetSnapshot` (map containing `metricType`, `comparisonType`, `unit`, `frequency`, and optional `targetValue`, `minimumTarget`, `maximumTarget`, `startingValue`), `achievementStatus` (`achieved`, `not_achieved`, `in_progress`, `not_applicable`), `calculatedAt` (server `Timestamp`).
+- **Required:** `historyId`, `goalId` (1..120), `recordDate` (`YYYY-MM-DD`), `targetSnapshot` (map validated for `metricType`+`unit` compatibility, `comparisonType`, conditional `targetValue` / `minimumTarget <= maximumTarget`, optional `startingValue`, and `frequency`), `achievementStatus` (`achieved`, `not_achieved`, `in_progress`, `not_applicable`), `calculatedAt` (server `Timestamp`).
 - **Optional / Nullable:** `actualValue` (finite `>= 0` or `null`), `progressPercentage` (finite `>= 0` or `null`).
 - **CRUD:** Create & Update by eligible owner (`historyId`, `goalId`, `recordDate`, `targetSnapshot` immutable on update); Delete denied. Application-generated history is not independently server-verified.
 
@@ -129,4 +129,5 @@ erDiagram
 ## Remaining M05.4 & M06 Requirements
 
 - **M05.4:** Offline persistence verification and repository contracts/models.
-- **M06:** Live Firebase Auth (registration, email verification, token refresh, profile completion + initial weight batch, sign-in, password recovery) and application-layer validation (calendar date validity, >= 18 age check, sleep overlap prevention, macro/goal calculations).
+- **M06 Onboarding Acceptance Checklist:** Save `users/{uid}` (`profileCompleted: true`) and the initial `weight_records/{recordId}` document in one atomic Firestore `WriteBatch` (Firestore Rules support this via `getAfter()`, but do not independently block solo `profileCompleted: true` updates).
+- **Application-Layer Validation (M05.4/M06/M07):** Enforce per-element validation for dynamic nested lists (`workout_plans.exercises`, `workout_sessions.exerciseRecords`, `setRecords`, `custom_foods.servingSizes`, `meal_records.foodItems`, `meal_plans.foodItems`), nutrition calculations, calendar date validity, >= 18 age check, sleep overlap prevention, and nearest-minute sleep rounding (`(inBedMs + 30000) ~/ 60000`).

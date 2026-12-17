@@ -18,10 +18,10 @@
 ## Local Emulator Testing (`demo-fitpulse`)
 
 - **Setup:** Isolated Node.js test suite under `test/security/` using `@firebase/rules-unit-testing` (`^3.0.4`) and `firebase` (`^10.14.1`), executed against local `127.0.0.1:8080` (`firebase.cmd emulators:exec --only firestore --project demo-fitpulse`).
-- **Results:** **24/24** test blocks passed (`0` failed, `0` skipped), covering unauthenticated/guest/anonymous denial, cross-user read/write/list/delete denial, unknown paths, unverified user denial, email mismatch, privilege escalation, incomplete profile restrictions, atomic onboarding + initial weight batch, and valid/invalid CRUD across all 14 collections.
+- **Results:** **29/29** test blocks passed (**74** allow assertions, **112** deny assertions, **186** total executed assertions; `0` failed, `0` skipped), covering all 30+ required scenarios across all 14 collections, plus `preferredWorkoutDays` uniqueness/enums, `goal_history.targetSnapshot` metric/unit/target validation, nearest-minute sleep rounding (`<30s`, `==30s`, `>30s`), strict `1..5` `sleepQuality`, `NaN`/`+/-Infinity`, missing required fields, and invalid server timestamps.
 
 ## Remote Deployment (`fitpulse-apiram`)
 
-- Deployed via `firebase.cmd deploy --only firestore:rules --project fitpulse-apiram` after local security tests and Flutter regression checks passed.
-- Compilation and release to `cloud.firestore` succeeded (`Deploy complete!`).
-- **Limitation:** `firebase-tools@16.0.0` does not provide a read-only CLI command to download the active rules text; post-deploy rules text inspection is via the Firebase Console (`fitpulse-apiram` -> Firestore -> Rules).
+- **Owner-Approved Manual Pre-Deploy Verification:** Owner visually verified in Firebase Console that `fitpulse-apiram` is on the Spark (no-cost) plan with `(default)` Firestore usage at zero reads, writes, and deletes, and confirmed the previously published rules matched the initial M05.3 baseline. (Approved as an alternative to unavailable `gcloud`/ADC API verification; not an independent API read.)
+- **Deployment:** The corrected `firestore.rules` (SHA-256: `DAC87B41112B54C787B0D1822A281DFCCE17101A209DB0F3E1F9B21F6FA2C6F0`) compiled cleanly and was released via `firebase.cmd deploy --only firestore:rules --project fitpulse-apiram` (`Deploy complete!`).
+- **Remaining Limitation:** `firebase-tools@16.0.0` provides no read-only CLI command to download active ruleset source; independent post-deployment remote source comparison remains unverified via CLI and can be confirmed visually in Firebase Console -> Firestore -> Rules.

@@ -15,7 +15,7 @@
 | M04.7 Authentication UI | Reviewed and approved | Five forms, validators and guarded route integration |
 | M05.1 Firebase environment | Reviewed and approved | FitPulse active on Spark, browser access unverified |
 | M05.2 Android FlutterFire | Reviewed and approved | [SDK setup and evidence](firebase_sdk_integration.md), 87 passing tests, debug APK |
-| M05.3 Firestore structure & rules | Implemented, awaiting review | `(default)` DB in `asia-south1`, [data model](../architecture/firestore_data_model.md), [rules](firestore_security_rules.md), 24/24 emulator tests, 87/87 Flutter tests |
+| M05.3 Firestore structure & rules | Implemented, awaiting review | `(default)` DB in `asia-south1`, [data model](../architecture/firestore_data_model.md), [rules](firestore_security_rules.md), 29/29 emulator blocks (186 assertions), 87/87 Flutter tests, rules deployed |
 
 ## AI assistance on 17 December 2026
 
@@ -119,3 +119,14 @@ passed 24/24 security test blocks on `demo-fitpulse`. Flutter analysis was clean
 and 87/87 Flutter tests passed. `firebase.cmd deploy --only firestore:rules --project fitpulse-apiram`
 released the rules to `fitpulse-apiram`. Evidence is stored outside Git under
 `%USERPROFILE%\Documents\FitPulse-evidence\M05.3\`.
+
+Following the M05.3 security review, Antigravity strengthened `firestore.rules`
+(`preferredWorkoutDays` uniqueness/enums, `goal_history.targetSnapshot` metric/unit
+and target checks, nearest-minute sleep rounding, strict `1..5` `sleepQuality`)
+and expanded `test/security/firestore_rules.test.mjs` to 29/29 passing blocks
+(74 allow, 112 deny, 186 total executed assertions) with 87/87 Flutter tests and
+zero analysis issues. After owner-approved manual Console verification (Spark
+no-cost plan, zero usage, and prior published rules confirmed), the corrected
+`firestore.rules` (SHA-256 `DAC87B41112B54C787B0D1822A281DFCCE17101A209DB0F3E1F9B21F6FA2C6F0`)
+was deployed via `firebase.cmd deploy --only firestore:rules --project fitpulse-apiram`.
+Post-deployment remote ruleset source comparison remains unverified via CLI.

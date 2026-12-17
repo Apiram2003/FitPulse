@@ -845,3 +845,450 @@ describe('3. All 14 Collections: Valid CRUD, Immutables & Collection-Specific Va
     await assertFails(deleteDoc(ref));
   });
 });
+
+describe('4. Complete Coverage: All-Collection Read/Update/Immutables/Unexpected/Timestamps & New Corrections', () => {
+  beforeEach(async () => {
+    await seedCompletedUser(UID_A);
+  });
+
+  function validDocFactories(now) {
+    const bedtime = Timestamp.fromMillis(1700000000000);
+    const wakeUpTime = Timestamp.fromMillis(1700000000000 + 8 * 60 * 60 * 1000);
+    return [
+      {
+        name: 'custom_exercises',
+        path: ['users', UID_A, 'custom_exercises', 'ex-cov'],
+        idField: 'exerciseId',
+        hasCreatedAt: true,
+        validUpdate: { notes: 'Updated note', updatedAt: serverTimestamp() },
+        data: () => ({
+          exerciseId: 'ex-cov',
+          name: 'Plank',
+          muscleGroup: 'core',
+          trackingType: 'time_based',
+          difficulty: 'beginner',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }),
+      },
+      {
+        name: 'workout_plans',
+        path: ['users', UID_A, 'workout_plans', 'wp-cov'],
+        idField: 'planId',
+        hasCreatedAt: true,
+        validUpdate: { status: 'completed', updatedAt: serverTimestamp() },
+        data: () => ({
+          planId: 'wp-cov',
+          workoutName: 'Core Day',
+          scheduledDate: '2026-12-18',
+          location: 'home',
+          difficulty: 'beginner',
+          estimatedDurationMinutes: 20,
+          exercises: [],
+          status: 'scheduled',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }),
+      },
+      {
+        name: 'workout_sessions',
+        path: ['users', UID_A, 'workout_sessions', 'ws-cov'],
+        idField: 'sessionId',
+        hasCreatedAt: true,
+        validUpdate: { status: 'completed', completedAt: now, updatedAt: serverTimestamp() },
+        data: () => ({
+          sessionId: 'ws-cov',
+          workoutName: 'Core Session',
+          startedAt: now,
+          completedAt: null,
+          durationSeconds: 600,
+          exerciseRecords: [],
+          totalExercises: 1,
+          completedExercises: 1,
+          status: 'in_progress',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }),
+      },
+      {
+        name: 'custom_foods',
+        path: ['users', UID_A, 'custom_foods', 'cf-cov'],
+        idField: 'foodId',
+        hasCreatedAt: true,
+        validUpdate: { caloriesPer100g: 390, updatedAt: serverTimestamp() },
+        data: () => ({
+          foodId: 'cf-cov',
+          foodName: 'Oats',
+          category: 'grains',
+          origin: 'user',
+          caloriesPer100g: 380,
+          proteinPer100g: 13,
+          carbohydratesPer100g: 66,
+          fatPer100g: 7,
+          servingSizes: [],
+          nutritionSource: 'Label',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }),
+      },
+      {
+        name: 'meal_records',
+        path: ['users', UID_A, 'meal_records', 'mr-cov'],
+        idField: 'mealId',
+        hasCreatedAt: true,
+        validUpdate: { notes: 'Tasty', updatedAt: serverTimestamp() },
+        data: () => ({
+          mealId: 'mr-cov',
+          mealCategory: 'dinner',
+          mealDate: '2026-12-17',
+          recordedAt: now,
+          foodItems: [{ foodId: 'oats', quantityGrams: 50 }],
+          totalCalories: 190,
+          totalProtein: 6.5,
+          totalCarbohydrates: 33,
+          totalFat: 3.5,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }),
+      },
+      {
+        name: 'meal_plans',
+        path: ['users', UID_A, 'meal_plans', 'mp-cov'],
+        idField: 'mealPlanId',
+        hasCreatedAt: true,
+        validUpdate: { status: 'consumed', consumedMealId: 'mr-cov', updatedAt: serverTimestamp() },
+        data: () => ({
+          mealPlanId: 'mp-cov',
+          mealCategory: 'snacks',
+          plannedDate: '2026-12-18',
+          plannedTime: '16:00',
+          foodItems: [{ foodId: 'apple', quantityGrams: 100 }],
+          estimatedCalories: 52,
+          status: 'planned',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }),
+      },
+      {
+        name: 'favourite_foods',
+        path: ['users', UID_A, 'favourite_foods', 'bundled_apple_100g'],
+        idField: null,
+        hasCreatedAt: true,
+        validUpdate: null,
+        data: () => ({
+          foodId: 'apple_100g',
+          foodSource: 'bundled',
+          createdAt: serverTimestamp(),
+        }),
+      },
+      {
+        name: 'weight_records',
+        path: ['users', UID_A, 'weight_records', 'wt-cov'],
+        idField: 'recordId',
+        hasCreatedAt: true,
+        validUpdate: { weightKg: 71.2, updatedAt: serverTimestamp() },
+        data: () => ({
+          recordId: 'wt-cov',
+          weightKg: 72,
+          heightCmSnapshot: 175,
+          recordedAt: now,
+          recordDate: '2026-12-17',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }),
+      },
+      {
+        name: 'water_records',
+        path: ['users', UID_A, 'water_records', 'wa-cov'],
+        idField: 'recordId',
+        hasCreatedAt: true,
+        validUpdate: { quantityMl: 350, updatedAt: serverTimestamp() },
+        data: () => ({
+          recordId: 'wa-cov',
+          quantityMl: 250,
+          recordedAt: now,
+          recordDate: '2026-12-17',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }),
+      },
+      {
+        name: 'sleep_records',
+        path: ['users', UID_A, 'sleep_records', 'sl-cov'],
+        idField: 'recordId',
+        hasCreatedAt: true,
+        validUpdate: { sleepQuality: 5, updatedAt: serverTimestamp() },
+        data: () => ({
+          recordId: 'sl-cov',
+          bedtime,
+          wakeUpTime,
+          sleepDate: '2026-12-17',
+          awakeDurationMinutes: 0,
+          sleepDurationMinutes: 480,
+          sleepQuality: 4,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }),
+      },
+      {
+        name: 'fitness_goals',
+        path: ['users', UID_A, 'fitness_goals', 'g-cov'],
+        idField: 'goalId',
+        hasCreatedAt: true,
+        validUpdate: { status: 'paused', updatedAt: serverTimestamp() },
+        data: () => ({
+          goalId: 'g-cov',
+          goalName: 'Sleep 8h',
+          category: 'sleep',
+          metricType: 'sleep_minutes',
+          comparisonType: 'minimum',
+          targetValue: 480,
+          unit: 'min',
+          frequency: 'daily',
+          startDate: '2026-12-17',
+          status: 'active',
+          reminderEnabled: false,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }),
+      },
+      {
+        name: 'goal_history',
+        path: ['users', UID_A, 'goal_history', 'g-cov_2026-12-17'],
+        idField: 'goalId',
+        hasCreatedAt: false,
+        validUpdate: { actualValue: 480, achievementStatus: 'achieved', progressPercentage: 100, calculatedAt: serverTimestamp() },
+        data: () => ({
+          historyId: 'g-cov_2026-12-17',
+          goalId: 'g-cov',
+          recordDate: '2026-12-17',
+          targetSnapshot: {
+            metricType: 'sleep_minutes',
+            comparisonType: 'minimum',
+            targetValue: 480,
+            unit: 'min',
+            frequency: 'daily',
+          },
+          actualValue: null,
+          achievementStatus: 'not_applicable',
+          progressPercentage: null,
+          calculatedAt: serverTimestamp(),
+        }),
+      },
+      {
+        name: 'settings/preferences',
+        path: ['users', UID_A, 'settings', 'preferences'],
+        idField: null,
+        hasCreatedAt: false,
+        validUpdate: { notificationPrivacy: 'full', updatedAt: serverTimestamp() },
+        data: () => ({
+          themeMode: 'light',
+          languageCode: 'en',
+          measurementSystem: 'metric',
+          dateFormat: 'dd/MM/yyyy',
+          timeFormat: '12h',
+          firstDayOfWeek: 'sunday',
+          defaultAnalyticsPeriod: '7d',
+          notificationPreferences: {
+            enabled: true,
+            workoutReminders: true,
+            mealReminders: true,
+            waterReminders: true,
+            sleepReminders: true,
+            goalReminders: true,
+            dailySummaryReminders: false,
+          },
+          quietHours: { enabled: false, startTime: '22:00', endTime: '06:00' },
+          notificationPrivacy: 'private',
+          updatedAt: serverTimestamp(),
+        }),
+      },
+    ];
+  }
+
+  it('allows owner read & valid field-level update across all 14 collections, and rejects unexpected fields, immutable ID/createdAt changes, and bad server timestamps', async () => {
+    const db = verifiedCtx(UID_A).firestore();
+    const now = Timestamp.now();
+
+    // Also verify users/{uid} read, valid update, unexpected field
+    await assertSucceeds(getDoc(doc(db, 'users', UID_A)));
+    await assertSucceeds(updateDoc(doc(db, 'users', UID_A), { fullName: 'Updated Name', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, 'users', UID_A), { unexpectedFlag: 1, updatedAt: serverTimestamp() }));
+
+    for (const spec of validDocFactories(now)) {
+      const ref = doc(db, ...spec.path);
+      // Unexpected field on create
+      await assertFails(setDoc(ref, { ...spec.data(), unexpectedField: 'bad' }));
+      // Invalid server-managed timestamp on create
+      const tsKey = spec.name === 'goal_history' ? 'calculatedAt' : spec.name === 'settings/preferences' ? 'updatedAt' : 'createdAt';
+      await assertFails(setDoc(ref, { ...spec.data(), [tsKey]: Timestamp.fromMillis(1000) }));
+
+      // Valid create + read
+      await assertSucceeds(setDoc(ref, spec.data()));
+      await assertSucceeds(getDoc(ref));
+
+      // Valid update (if updatable)
+      if (spec.validUpdate) {
+        await assertSucceeds(updateDoc(ref, spec.validUpdate));
+      }
+      // Immutable ID check
+      if (spec.idField) {
+        const tsUpdate = spec.name === 'goal_history' ? { calculatedAt: serverTimestamp() } : { updatedAt: serverTimestamp() };
+        await assertFails(updateDoc(ref, { [spec.idField]: 'mutated-id', ...tsUpdate }));
+      }
+      // Immutable createdAt check
+      if (spec.hasCreatedAt && spec.name !== 'favourite_foods') {
+        await assertFails(updateDoc(ref, { createdAt: Timestamp.fromMillis(1000), updatedAt: serverTimestamp() }));
+      }
+    }
+  });
+
+  it('rejects missing required fields and NaN / +/-Infinity numeric values', async () => {
+    const db = verifiedCtx(UID_A).firestore();
+    await assertFails(
+      setDoc(doc(db, 'users', UID_A, 'water_records', 'wa-missing'), {
+        recordId: 'wa-missing',
+        recordedAt: Timestamp.now(),
+        recordDate: '2026-12-17',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    for (const badNum of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      await assertFails(
+        setDoc(doc(db, 'users', UID_A, 'weight_records', 'wt-nan'), {
+          recordId: 'wt-nan',
+          weightKg: badNum,
+          heightCmSnapshot: 175,
+          recordedAt: Timestamp.now(),
+          recordDate: '2026-12-17',
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }),
+      );
+    }
+  });
+
+  it('validates preferredWorkoutDays (empty allowed, invalid/duplicate/non-string rejected)', async () => {
+    const db = verifiedCtx(UID_A).firestore();
+    await assertSucceeds(
+      updateDoc(doc(db, 'users', UID_A), {
+        preferredWorkoutDays: [],
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    for (const badDays of [['monday'], ['mon', 'mon'], [123]]) {
+      await assertFails(
+        updateDoc(doc(db, 'users', UID_A), {
+          preferredWorkoutDays: badDays,
+          updatedAt: serverTimestamp(),
+        }),
+      );
+    }
+  });
+
+  it('validates goal_history.targetSnapshot metric/unit, numeric types, conditional targets, and ranges', async () => {
+    const db = verifiedCtx(UID_A).firestore();
+    const base = {
+      historyId: 'g-bad_2026-12-17',
+      goalId: 'g-bad',
+      recordDate: '2026-12-17',
+      actualValue: null,
+      achievementStatus: 'not_applicable',
+      progressPercentage: null,
+      calculatedAt: serverTimestamp(),
+    };
+    const badSnapshots = [
+      { metricType: 'water_ml', comparisonType: 'minimum', targetValue: 2000, unit: 'kcal', frequency: 'daily' },
+      { metricType: 'water_ml', comparisonType: 'minimum', targetValue: '2000', unit: 'ml', frequency: 'daily' },
+      { metricType: 'water_ml', comparisonType: 'minimum', unit: 'ml', frequency: 'daily' },
+      { metricType: 'calories', comparisonType: 'range', minimumTarget: 2200, maximumTarget: 1800, unit: 'kcal', frequency: 'daily' },
+    ];
+    for (let i = 0; i < badSnapshots.length; i++) {
+      await assertFails(
+        setDoc(doc(db, 'users', UID_A, 'goal_history', `g-bad-${i}_2026-12-17`), {
+          ...base,
+          historyId: `g-bad-${i}_2026-12-17`,
+          goalId: `g-bad-${i}`,
+          targetSnapshot: badSnapshots[i],
+        }),
+      );
+    }
+  });
+
+  it('enforces nearest-minute sleep rounding (<30s, ==30s, >30s) and strict 1..5 sleepQuality', async () => {
+    const db = verifiedCtx(UID_A).firestore();
+    const bedtimeMs = 1700000000000;
+    const bedtime = Timestamp.fromMillis(bedtimeMs);
+
+    // 480m + 29s => rounds to 480; 480m + 30s => rounds to 481; 480m + 31s => rounds to 481
+    await assertSucceeds(
+      setDoc(doc(db, 'users', UID_A, 'sleep_records', 'sl-29s'), {
+        recordId: 'sl-29s',
+        bedtime,
+        wakeUpTime: Timestamp.fromMillis(bedtimeMs + 480 * 60000 + 29000),
+        sleepDate: '2026-12-17',
+        awakeDurationMinutes: 0,
+        sleepDurationMinutes: 480,
+        sleepQuality: 1,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertSucceeds(
+      setDoc(doc(db, 'users', UID_A, 'sleep_records', 'sl-30s'), {
+        recordId: 'sl-30s',
+        bedtime,
+        wakeUpTime: Timestamp.fromMillis(bedtimeMs + 480 * 60000 + 30000),
+        sleepDate: '2026-12-17',
+        awakeDurationMinutes: 0,
+        sleepDurationMinutes: 481,
+        sleepQuality: 5,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertSucceeds(
+      setDoc(doc(db, 'users', UID_A, 'sleep_records', 'sl-31s'), {
+        recordId: 'sl-31s',
+        bedtime,
+        wakeUpTime: Timestamp.fromMillis(bedtimeMs + 480 * 60000 + 31000),
+        sleepDate: '2026-12-17',
+        awakeDurationMinutes: 0,
+        sleepDurationMinutes: 481,
+        sleepQuality: null,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    // Reject wrong rounding (480 for +30s)
+    await assertFails(
+      setDoc(doc(db, 'users', UID_A, 'sleep_records', 'sl-30s-bad'), {
+        recordId: 'sl-30s-bad',
+        bedtime,
+        wakeUpTime: Timestamp.fromMillis(bedtimeMs + 480 * 60000 + 30000),
+        sleepDate: '2026-12-17',
+        awakeDurationMinutes: 0,
+        sleepDurationMinutes: 480,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    // Reject invalid sleepQuality (string, float, 0, 6)
+    for (const badQ of ['good', 3.5, 0, 6]) {
+      await assertFails(
+        setDoc(doc(db, 'users', UID_A, 'sleep_records', 'sl-q-bad'), {
+          recordId: 'sl-q-bad',
+          bedtime,
+          wakeUpTime: Timestamp.fromMillis(bedtimeMs + 480 * 60000),
+          sleepDate: '2026-12-17',
+          awakeDurationMinutes: 0,
+          sleepDurationMinutes: 480,
+          sleepQuality: badQ,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        }),
+      );
+    }
+  });
+});
