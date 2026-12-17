@@ -21,7 +21,7 @@
 
 ## Security Contracts
 
-- **Registration:** Minimum 8 characters in app validation (`FormValidators.registrationPassword`); Firebase server-side password policy must be reviewed separately (not claimed configured).
+- **Registration:** Minimum 8 and maximum 4096 characters in app validation (`FormValidators.registrationPassword`, without trimming), aligned with the owner-verified Firebase Console password policy (Require enforcement, 8..4096, complexity toggles disabled).
 - **Verification & Token Refresh:** After email verification, call `user.reload()` and `user.getIdToken(true)` so `request.auth.token.email_verified == true` propagates to Firestore Rules.
 - **No Early Personal Writes:** No personal Firestore documents may be created before `email_verified == true`.
 - **Offline Limitations:** Account creation, sign-in, email verification, and password reset require network connectivity; existing session restoration may rely on cached Auth state until token refresh.

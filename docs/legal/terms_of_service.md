@@ -2,7 +2,7 @@
 
 **Version:** 1.0
 
-**Status:** Drafted for M06.1 (developer contact details pending owner confirmation before live registration)
+**Developer:** R. Apiram (`apiram0905@gmail.com`)
 
 These Terms of Service govern your use of FitPulse, an individual university Mobile Application Development coursework project.
 
@@ -25,10 +25,10 @@ FitPulse is not a medical device and does not provide medical advice, diagnosis,
 FitPulse is provided on a best-effort coursework basis without uptime guarantees. Some features rely on local device storage and planned offline synchronisation; network outages or service maintenance may delay cloud updates.
 
 ## 7. Account and Data Management
-Personal fitness records are planned to be stored under your account identifier in Cloud Firestore. Automated in-app account deletion is not yet implemented and remains planned for a future milestone.
+Personal fitness records are planned to be stored under your account identifier in Cloud Firestore while your account remains active. Automated in-app account deletion is not yet implemented; once live accounts are enabled, you may request account and associated personal data deletion by contacting `apiram0905@gmail.com`, and requests will be handled manually until automated deletion is implemented.
 
 ## 8. Changes to These Terms
 These Terms may be updated as FitPulse evolves. Material changes will carry a new version identifier and require renewed acceptance where applicable.
 
 ## 9. Developer Contact
-FitPulse is developed by an individual student developer for university coursework. Official developer contact details are pending owner confirmation before live registration is enabled.
+FitPulse is developed by R. Apiram as an individual university coursework project. For questions or account/data requests, contact: `apiram0905@gmail.com`.

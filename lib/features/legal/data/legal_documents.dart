@@ -80,9 +80,12 @@ abstract final class LegalDocuments {
         heading: '7. Account and Data Management',
         body:
             'Personal fitness records are planned to be stored under your '
-            'account identifier in Cloud Firestore. Automated in-app account '
-            'deletion is not yet implemented and remains planned for a future '
-            'milestone.',
+            'account identifier in Cloud Firestore while your account remains '
+            'active. Automated in-app account deletion is not yet implemented; '
+            'once live accounts are enabled, you may request account and '
+            'associated personal data deletion by contacting apiram0905@gmail.com, '
+            'and requests will be handled manually until automated deletion is '
+            'implemented.',
       ),
       LegalSection(
         heading: '8. Changes to These Terms',
@@ -94,9 +97,9 @@ abstract final class LegalDocuments {
       LegalSection(
         heading: '9. Developer Contact',
         body:
-            'FitPulse is developed by an individual student developer for '
-            'university coursework. Official developer contact details are '
-            'pending owner confirmation before live registration is enabled.',
+            'FitPulse is developed by R. Apiram as an individual university '
+            'coursework project. For questions or account/data requests, '
+            'contact: apiram0905@gmail.com.',
       ),
     ],
   );
@@ -165,9 +168,13 @@ abstract final class LegalDocuments {
       LegalSection(
         heading: '7. Data Retention & Deletion Limitations',
         body:
-            'Specific data retention periods and self-service recursive '
-            'account deletion are not yet implemented and remain pending '
-            'owner confirmation before live registration is enabled.',
+            'When live accounts are enabled, personal data will be retained '
+            'while your account remains active. Automated in-app account '
+            'deletion is not yet implemented; you may request deletion of your '
+            'account and associated personal data via apiram0905@gmail.com, and '
+            'requests will be handled manually until secure automated deletion '
+            'is implemented. No immediate deletion or fixed timeframe is '
+            'guaranteed.',
       ),
       LegalSection(
         heading: '8. Your Choices',
@@ -186,8 +193,8 @@ abstract final class LegalDocuments {
         heading: '10. Policy Updates & Developer Contact',
         body:
             'Updates to this Privacy Policy will be published in-app with an '
-            'updated version number. Official developer contact details are '
-            'pending owner confirmation before live registration is enabled.',
+            'updated version number. Developer: R. Apiram. Contact email: '
+            'apiram0905@gmail.com.',
       ),
     ],
   );

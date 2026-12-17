@@ -2,7 +2,7 @@
 
 **Version:** 1.0
 
-**Status:** Drafted for M06.1 (retention period and developer contact details pending owner confirmation before live registration)
+**Developer:** R. Apiram (`apiram0905@gmail.com`)
 
 This Privacy Policy describes how FitPulse handles information across currently implemented features and planned cloud integrations.
 
@@ -30,7 +30,7 @@ Guest Mode operates locally without Firebase Anonymous Authentication and does n
 Firestore Security Rules restrict personal collections to the authenticated, email-verified owner with a completed profile. However, no software system guarantees absolute security, and FitPulse does not claim regulatory medical or legal compliance certification. Complete multi-user cache isolation on shared devices and full account deletion remain planned for future milestones.
 
 ## 7. Data Retention & Deletion Limitations
-Specific data retention periods and self-service recursive account deletion are not yet implemented and remain pending owner confirmation before live registration is enabled.
+When live accounts are enabled, personal data will be retained while your account remains active. Automated in-app account deletion is not yet implemented; you may request deletion of your account and associated personal data via `apiram0905@gmail.com`, and requests will be handled manually until secure automated deletion is implemented. No immediate deletion or fixed timeframe is guaranteed.
 
 ## 8. Your Choices
 You may use Guest Mode without creating an account or change your Light/Dark appearance preference at any time. Once live accounts are enabled, you may update your profile and fitness records.
@@ -39,4 +39,4 @@ You may use Guest Mode without creating an account or change your Light/Dark app
 FitPulse is intended only for adults aged 18 and older and is not directed at children under 18.
 
 ## 10. Policy Updates & Developer Contact
-Updates to this Privacy Policy will be published in-app with an updated version number. Official developer contact details are pending owner confirmation before live registration is enabled.
+Updates to this Privacy Policy will be published in-app with an updated version number. Developer: R. Apiram. Contact email: `apiram0905@gmail.com`.

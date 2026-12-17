@@ -1,5 +1,6 @@
 import 'package:fitpulse/app.dart';
 import 'package:fitpulse/core/theme/app_theme.dart';
+import 'package:fitpulse/core/utils/form_validators.dart';
 import 'package:fitpulse/features/legal/data/legal_documents.dart';
 import 'package:fitpulse/features/legal/views/legal_document_screen.dart';
 import 'package:flutter/material.dart';
@@ -90,4 +91,32 @@ void main() {
       }
     });
   }
+
+  test('Legal documents include confirmed developer contact, retention, and no pending placeholders', () {
+    for (final doc in [
+      LegalDocuments.termsOfService,
+      LegalDocuments.privacyPolicy,
+    ]) {
+      final fullText = [
+        doc.summary,
+        for (final s in doc.sections) '${s.heading}\n${s.body}',
+      ].join('\n');
+      expect(fullText, contains('R. Apiram'));
+      expect(fullText, contains('apiram0905@gmail.com'));
+      expect(fullText, isNot(contains('pending owner confirmation')));
+    }
+    final privacyText = [
+      for (final s in LegalDocuments.privacyPolicy.sections) s.body,
+    ].join('\n');
+    expect(privacyText, contains('while your account remains active'));
+    expect(privacyText, contains('handled manually'));
+  });
+
+  test('Registration password length validation matches Firebase 8..4096 policy without trimming', () {
+    expect(FormValidators.registrationPassword('1234567'), 'Use at least 8 characters.');
+    expect(FormValidators.registrationPassword('12345678'), isNull);
+    expect(FormValidators.registrationPassword('        '), isNull);
+    expect(FormValidators.registrationPassword('a' * 4096), isNull);
+    expect(FormValidators.registrationPassword('a' * 4097), 'Use at most 4096 characters.');
+  });
 }

@@ -17,7 +17,7 @@
 | M05.2 Android FlutterFire | Reviewed and approved | [SDK setup and evidence](firebase_sdk_integration.md), 87 passing tests, debug APK |
 | M05.3 Firestore structure & rules | Reviewed and approved | `(default)` DB in `asia-south1`, [data model](../architecture/firestore_data_model.md), [rules](firestore_security_rules.md), owner-verified SHA-256 `DAC87B41`, 29/29 blocks (186 assertions) |
 | M05.4 Backend connection & security | Reviewed and approved | [Connection verification](backend_connection_verification.md), hosted `permission-denied`, 29/29 emulator blocks, 87/87 Flutter tests, debug APK |
-| M06.1 Auth config, legal & architecture | Implemented, awaiting review | Offline Terms & Privacy (`v1.0`), [auth architecture](../architecture/authentication_architecture.md), [config](authentication_configuration.md), 91/91 Flutter tests, 29/29 emulator blocks |
+| M06.1 Auth config, legal & architecture | Implemented, awaiting review | Offline Terms & Privacy (`v1.0`, R. Apiram), password policy `8..4096`, [auth architecture](../architecture/authentication_architecture.md), [config](authentication_configuration.md), 93/93 Flutter tests, 29/29 emulator blocks |
 
 ## AI assistance on 17 December 2026
 
@@ -153,3 +153,13 @@ and `authentication_configuration.md`. `flutter analyze --no-pub` was clean,
 91/91 Flutter tests passed (including 4 new legal widget tests), 29/29 Firestore
 emulator security blocks passed, and the debug APK was verified on `emulator-5554`.
 Evidence is stored under `%USERPROFILE%\Documents\FitPulse-evidence\M06.1\`.
+
+Following owner-approved final M06.1 decisions, Antigravity updated
+`lib/features/legal/data/legal_documents.dart`, `docs/legal/terms_of_service.md`,
+and `docs/legal/privacy_policy.md` with confirmed developer details (`R. Apiram`,
+`apiram0905@gmail.com`) and the active-account retention / manual deletion policy;
+aligned `FormValidators.registrationPassword` (`8..4096` code points, untrimmed)
+with the owner-verified Firebase Console password policy; recorded the Console
+policy in `authentication_configuration.md` and `authentication_architecture.md`;
+and added 2 unit tests (`93/93` Flutter tests passing, zero analysis issues,
+`29/29` Firestore security blocks passing, debug APK verified on `emulator-5554`).

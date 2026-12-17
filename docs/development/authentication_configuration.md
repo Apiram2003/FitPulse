@@ -11,9 +11,19 @@ Recorded as **owner-supplied Console screenshot verification** (not programmatic
 - **Pricing Plan:** Spark (no-cost) maintained.
 - **Live Email Delivery:** Not yet tested (scheduled for M06.2+).
 
-## Pending Owner Decisions Before Live Registration
+## Firebase Password Policy (`fitpulse-apiram`)
 
-1. Confirm official developer contact details for Terms of Service and Privacy Policy (`v1.0`).
-2. Confirm data retention statement / deletion timeline for Privacy Policy (`v1.0`).
-3. Review Firebase Authentication server-side password policy in Console (minimum length / complexity).
-4. Capture/archive the 4 Console screenshots (`email-password-provider-enabled.png`, `authentication-initial-users.png`, `email-verification-template.png`, `password-reset-template.png`) into `%USERPROFILE%\Documents\FitPulse-evidence\M06.1\`.
+Recorded as **owner-supplied Console verification** (`Password policy updated`, not programmatic API verification or live registration testing):
+
+- **Enforcement mode:** Require enforcement
+- **Minimum password length:** 8
+- **Maximum password length:** 4096
+- **Uppercase / Lowercase / Numeric / Special character requirements:** Disabled
+- **Force upgrade on sign-in:** Disabled
+- **Pricing plan:** Spark (no-cost) maintained
+
+## Owner-Confirmed Legal & Evidence Status
+
+- **Developer & Contact:** R. Apiram (`apiram0905@gmail.com`), minimum user age 18, Terms & Privacy `v1.0`.
+- **Data Retention & Deletion:** Retain personal data while account is active; manual deletion requests via `apiram0905@gmail.com` until automated deletion is implemented.
+- **Missing Owner Console Screenshots:** `email-password-provider-enabled.png`, `authentication-initial-users.png`, `email-verification-template.png`, `password-reset-template.png`, and `firebase-password-policy.png` are not yet archived under `%USERPROFILE%\Documents\FitPulse-evidence\M06.1\`.

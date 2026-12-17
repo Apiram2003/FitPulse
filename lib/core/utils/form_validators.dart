@@ -13,9 +13,14 @@ abstract final class FormValidators {
 
   static String? loginPassword(String? value) =>
       value == null || value.isEmpty ? 'Enter your password.' : null;
-  static String? registrationPassword(String? value) =>
-      loginPassword(value) ??
-      (value!.runes.length < 8 ? 'Use at least 8 characters.' : null);
+  static String? registrationPassword(String? value) {
+    final missing = loginPassword(value);
+    if (missing != null) return missing;
+    final length = value!.runes.length;
+    if (length < 8) return 'Use at least 8 characters.';
+    if (length > 4096) return 'Use at most 4096 characters.';
+    return null;
+  }
   static String? confirm(String? value, String password) =>
       value == null || value.isEmpty
       ? 'Confirm your password.'
