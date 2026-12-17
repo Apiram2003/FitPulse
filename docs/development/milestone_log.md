@@ -13,7 +13,7 @@
 | M04.5 Reusable UI components | Reviewed and approved | Nine shared components, debug preview and 22 additional tests |
 | M04.6 Navigation and routes | Reviewed and approved | Welcome, local guest shell, More, central routing and access policy |
 | M04.7 Authentication UI | Reviewed and approved | Five forms, validators and guarded route integration |
-| M05.1 Firebase environment | Partial, awaiting creation approval | CLI authenticated, two unrelated projects, no accessible FitPulse project |
+| M05.1 Firebase environment | Project created and verified | FitPulse active on Spark, browser access unverified, M05.2 awaiting approval |
 
 ## AI assistance on 17 December 2026
 
@@ -82,8 +82,11 @@ reviewed tagged plugin requirements, documented [the environment plan](firebase_
 and extended credential ignore patterns. Analysis was clean and 83 tests passed.
 After owner sign-in, Codex independently verified the CLI session and both
 accessible IDs, `mecanicaldb` and `mechanicaldb-939db`. Neither was selected.
-The proposed `fitpulse-apiram` passes format checks. Global availability and
-creation approval remain pending. At the 74437de resume point, analysis and
-all 83 tests passed again. No Firebase resources or app
-configuration changed. Redacted evidence is outside Git in
+With explicit owner approval, Codex created only FitPulse (`fitpulse-apiram`,
+number `818525826040`) using Firebase CLI. Both original IDs remained listed.
+The CLI and Google APIs confirmed ACTIVE status. Billing was disabled with
+no linked account (Spark), and Analytics was unlinked. Browser console access
+remains unverified. Analysis and all 83 tests passed before and after creation.
+No application changes or integrations were made. M05.2 awaits approval.
+Redacted evidence is outside Git in
 `%USERPROFILE%\Documents\FitPulse-evidence\M05.1\`.

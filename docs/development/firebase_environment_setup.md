@@ -2,14 +2,24 @@
 
 ## Status
 
-On 17 December 2026, after owner sign-in, `firebase.cmd login:list --json`
-confirmed a session. A fresh `firebase.cmd projects:list --json` returned
-exactly two accessible projects, `mecanicaldb` and `mechanicaldb-939db`.
-Neither ID nor display name matched FitPulse. Both projects remain untouched.
-Redacted evidence is in `inventory.txt` in the M05.1 evidence folder.
+On 17 December 2026 the owner explicitly approved one Firebase project.
+The clean resume commit e86ac7d matched origin on feature/m04-ui-foundation.
+Firebase CLI login and inventory checks passed. Only `mecanicaldb` and
+`mechanicaldb-939db` were listed before creation. Neither was targeted.
 
-M05.1 is partial pending explicit creation approval. M05.2 configuration
-requires a verified dedicated project and separate authorisation.
+After checking `firebase.cmd projects:create --help`, Codex ran once:
+
+```powershell
+firebase.cmd projects:create fitpulse-apiram --display-name "FitPulse"
+```
+
+The command exited 0. After a short discovery delay, `firebase.cmd projects:list`
+returned both original IDs and **FitPulse**, ID `fitpulse-apiram`, number
+`818525826040`, ACTIVE. Firebase Management and Cloud Resource Manager
+independently confirmed the identity and active state. No app was connected.
+Analysis was clean and all 83 tests passed before and after creation.
+See project-creation.txt, project-verification.txt, final-project-inventory.txt,
+final-analysis.txt and final-tests.txt in the external evidence folder below.
 
 ## Verified local baseline
 
@@ -46,24 +56,18 @@ works without modifying permanent PATH. No runtime upgrades or app changes.
 
 ## Owner actions and cost controls
 
-Proposed project **FitPulse** uses Spark (Free), Google Analytics disabled
-and billing disabled. For later approval, the Android package is
-`com.fitpulse.fitpulse` and the proposed Firestore region is Mumbai (`asia-south1`).
-
-1. Wait for explicit project creation approval. The preferred ID
-   `fitpulse-apiram` passes the [project ID format checks](https://cloud.google.com/resource-manager/docs/creating-managing-projects)
-   and is absent from the accessible inventory. Global availability remains
-   unconfirmed. No ID was reserved.
-2. After approval, recheck the inventory for duplicates. If still clear, open
-   [Firebase Console](https://console.firebase.google.com/), choose Create
-   a project, enter FitPulse and set the ID to `fitpulse-apiram`. Stop for
-   owner review if unavailable. Leave Google Analytics disabled, review
-   applicable terms and create only the approved project.
-3. Verify the ID and [Spark plan](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans).
-   Keep billing unlinked. No paid services, Storage, Functions or Gemini.
-4. Obtain separate approval before registering the Android app or provisioning
-   Firestore. No provider activation, FlutterFire configuration, rule deployment
-   or database creation in this milestone.
+- Cloud Billing returned HTTP 200, `billingEnabled=false` and no linked
+  account. This confirms [Spark (Free)](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans)
+  by billing status. The console plan label was not inspected.
+- Firebase [getAnalyticsDetails](https://firebase.google.com/docs/reference/firebase-management/rest/v1beta1/projects/getAnalyticsDetails)
+  returned HTTP 404 NOT_FOUND, confirming no Google Analytics link.
+- Authenticated browser access remains unverified. Open the
+  [FitPulse overview](https://console.firebase.google.com/project/fitpulse-apiram/overview)
+  with the authorised account, confirm the overview loads and check Spark
+  under Usage and billing. Keep billing and Analytics disabled.
+- M05.1 project creation is complete. Await M05.2 approval before Android
+  registration, dependency installation or FlutterFire configuration.
+  Firestore, location selection, providers and deployments remain deferred.
 
 ## Region recommendation
 
