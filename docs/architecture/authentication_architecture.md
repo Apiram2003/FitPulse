@@ -19,11 +19,12 @@
 6. `verifiedCompletedProfile` — `email_verified == true && profileCompleted == true` -> eligible for `/main` and personal features.
 7. `recoverableError` — Auth/network/profile fetch failure; never treated as authenticated.
 
-## Implementation Status (M06.2–M06.4)
+## Implementation Status (M06.2–M06.5)
 
 - Implemented `AuthRepository` / `FirebaseAuthRepository`, `ProfileRepository` / `FirestoreProfileRepository`, `AuthSessionController` (7 states, profile resolution, `authStateChanges` observer, generation-guarded async safety, 60s resend cooldown, account-switch state clearing), and `AuthErrorMapper`.
 - Wired `RegisterScreen`, `EmailVerificationScreen`, `LoginScreen`, `ForgotPasswordScreen`, `ProfileSetupScreen` (atomic `WriteBatch` onboarding + consent recovery + sign-out), `MainNavigationScreen`, `MoreScreen` logout confirmation, `AppRouter`, `FitPulseApp`, and `main.dart`.
-- Hosted end-to-end verification (`M06.5`) and Firestore persistent cache isolation (`M09`) remain scheduled for subsequent milestones.
+- **M06.5 Hardening:** `FirestoreProfileRepository.fetchProfile` enforces `Source.server` and rejects `hasPendingWrites`; `WelcomeScreen` auto-navigates on cold-start `restoreSession()` completion and surfaces `recoverableError` retry controls; debug-only `USE_FIREBASE_EMULATOR` hook added for local emulator integration.
+- Hosted end-to-end verification (`M06.5` manual checklist) and Firestore persistent cache isolation (`M09`) remain scheduled before live production use.
 
 ## Security Contracts
 

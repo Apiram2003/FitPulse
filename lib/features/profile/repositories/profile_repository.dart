@@ -31,7 +31,15 @@ class FirestoreProfileRepository implements ProfileRepository {
   @override
   Future<UserProfile?> fetchProfile(String uid) async {
     try {
-      final snap = await _db.collection('users').doc(uid).get();
+      final snap = await _db
+          .collection('users')
+          .doc(uid)
+          .get(const GetOptions(source: Source.server));
+      if (snap.metadata.hasPendingWrites) {
+        throw const ProfileFailure(
+          'Profile changes are still syncing. Please retry.',
+        );
+      }
       if (!snap.exists) return null;
       final profile = UserProfile.fromMap(snap.data());
       if (profile == null) {

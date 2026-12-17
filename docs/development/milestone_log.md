@@ -199,3 +199,18 @@ and `MainNavigationScreen`, and expanded tests to 121/121 Flutter tests
 tests (including atomic rollback), and 29/29 Firestore security blocks, plus
 Android debug APK verification on `emulator-5554`. Evidence is stored under
 `%USERPROFILE%\Documents\FitPulse-evidence\M06.4\`.
+
+For M06.5 (**Local verification complete, hosted verification pending**),
+following owner approval of M06.4, Google Antigravity reviewed the
+authentication and onboarding implementation, fixed server-only profile
+read enforcement (`Source.server` + `hasPendingWrites` guard in
+`FirestoreProfileRepository.fetchProfile`) and `WelcomeScreen` cold-start
+session restoration / error recovery, added a strictly debug-only
+`USE_FIREBASE_EMULATOR` hook (with debug-only `network_security_config.xml`
+for `10.0.2.2`/`127.0.0.1`/`localhost`), verified 123/123 Flutter tests,
+0 analysis issues, 29/29 Firestore security blocks (186 assertions), and 2/2
+Node emulator integration tests, executed end-to-end Android onboarding/auth
+flows on `emulator-5554` against `demo-fitpulse`, restored the normal
+`fitpulse-apiram` debug APK and Light mode, and documented the manual hosted
+testing checklist in `docs/development/authentication_testing.md`. Evidence is
+stored under `%USERPROFILE%\Documents\FitPulse-evidence\M06.5\`.

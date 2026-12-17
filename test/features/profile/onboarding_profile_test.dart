@@ -308,5 +308,61 @@ void main() {
       expect(find.text('Explore FitPulse as a guest.'), findsOneWidget);
       expect(session.status, AuthSessionStatus.unauthenticated);
     });
+
+    testWidgets('WelcomeScreen auto-navigates to /main when restoreSession resolves verifiedCompletedProfile', (t) async {
+      final completer = Completer<void>();
+      final fb = FirebaseInitialisationService(initialise: () => completer.future);
+      final auth = _FakeAuthRepo()
+        ..user = const AuthUserSnapshot(
+          uid: 'u1',
+          email: 'apiram@example.com',
+          displayName: 'R. Apiram',
+          emailVerified: true,
+        );
+      final profileRepo = _FakeProfileRepo()..stored = _completedProfile('u1');
+      final session = AuthSessionController(
+        auth,
+        profileRepository: profileRepo,
+        firebase: fb,
+      );
+      unawaited(fb.start());
+      unawaited(session.restoreSession());
+
+      await t.pumpWidget(FitPulseApp(firebase: fb, authSession: session));
+      expect(find.text('Explore FitPulse as a guest.'), findsOneWidget);
+
+      completer.complete();
+      await t.pumpAndSettle();
+      expect(find.text('R. Apiram'), findsOneWidget);
+      expect(find.text('Dashboard'), findsOneWidget);
+    });
+
+    testWidgets('WelcomeScreen displays recoverableError on profile read failure and keeps Guest available', (t) async {
+      final fb = await _readyFirebase();
+      final auth = _FakeAuthRepo()
+        ..user = const AuthUserSnapshot(
+          uid: 'u1',
+          email: 'apiram@example.com',
+          displayName: 'R. Apiram',
+          emailVerified: true,
+        );
+      final profileRepo = _FakeProfileRepo()
+        ..fetchError = const ProfileFailure('Network unavailable.');
+      final session = AuthSessionController(
+        auth,
+        profileRepository: profileRepo,
+        firebase: fb,
+      );
+      await session.restoreSession();
+
+      await t.pumpWidget(FitPulseApp(firebase: fb, authSession: session));
+      await t.pumpAndSettle();
+      expect(find.text('Network unavailable.'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
+
+      await t.tap(find.text('Continue as Guest'));
+      await t.pumpAndSettle();
+      expect(find.text('Guest'), findsOneWidget);
+    });
   });
 }

@@ -1,15 +1,50 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/error_state_widget.dart';
+import '../viewmodels/auth_session_controller.dart';
 
-class WelcomeScreen extends StatelessWidget {
+class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key, required this.onGuest});
   final VoidCallback onGuest;
+
+  @override
+  State<WelcomeScreen> createState() => _WelcomeScreenState();
+}
+
+class _WelcomeScreenState extends State<WelcomeScreen> {
+  bool _navigated = false;
+
+  void _maybeRestoreRoute(AuthSessionController session) {
+    if (_navigated) return;
+    final target = switch (session.status) {
+      AuthSessionStatus.authenticatedUnverified => AppRoutes.verifyEmail,
+      AuthSessionStatus.verifiedIncompleteProfile => AppRoutes.profileSetup,
+      AuthSessionStatus.verifiedCompletedProfile => AppRoutes.main,
+      _ => null,
+    };
+    if (target == null) return;
+    _navigated = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) {
+        _navigated = false;
+        return;
+      }
+      Navigator.pushNamedAndRemoveUntil(context, target, (_) => false);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final session = context.watch<AuthSessionController?>();
+    if (session != null) {
+      _maybeRestoreRoute(session);
+    }
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: theme.scaffoldBackgroundColor,
@@ -45,6 +80,14 @@ class WelcomeScreen extends StatelessWidget {
                   style: theme.textTheme.bodyLarge,
                   textAlign: TextAlign.center,
                 ),
+                if (session?.status == AuthSessionStatus.recoverableError &&
+                    session?.errorMessage != null) ...[
+                  const SizedBox(height: AppDimensions.space16),
+                  ErrorStateWidget(
+                    title: session!.errorMessage!,
+                    onRetry: () => session.restoreSession(),
+                  ),
+                ],
                 const SizedBox(height: AppDimensions.space32),
                 AppButton(
                   label: 'Sign In',
@@ -62,7 +105,7 @@ class WelcomeScreen extends StatelessWidget {
                 AppButton(
                   label: 'Continue as Guest',
                   variant: AppButtonVariant.text,
-                  onPressed: onGuest,
+                  onPressed: widget.onGuest,
                 ),
               ],
             ),
