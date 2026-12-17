@@ -30,6 +30,13 @@ the font manifest and files.
 ThemeViewModel which delegates to ThemePreferencesRepository. The standalone
 route is temporary until More is implemented. See [theme implementation](../development/theme_implementation.md).
 
+## Implemented in M04.5
+
+`lib/core/widgets/` holds the [nine shared presentation components](../development/reusable_components.md).
+Their inputs and callbacks keep storage, network state and authorisation
+with the caller. Tests live in `test/core/widgets/`. The isolated preview
+in `lib/debug/` is reachable only from the debug counter.
+
 ## Planned layout
 
 The target layout includes the implemented constants and theme directories.

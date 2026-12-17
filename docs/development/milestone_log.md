@@ -9,7 +9,8 @@
 | M04.1 Application foundation | Reviewed and approved | FitPulseApp extraction, starter counter, instructions, architecture plan and two widget tests |
 | M04.2 Dependencies and assets | Reviewed and approved | Three direct packages, four static Inter fonts, licence and bundle verification |
 | M04.3 Colours and typography | Reviewed and approved | Centralised tokens, Inter on the counter, contrast calculations and scaling checks |
-| M04.4 Light and Dark themes | Implemented and verified, awaiting review | Material themes, Appearance, Provider and local persistence |
+| M04.4 Light and Dark themes | Reviewed and approved | Material themes, Appearance, Provider and local persistence |
+| M04.5 Reusable UI components | Implemented and verified, awaiting review | Nine shared components, debug preview and 22 additional tests |
 
 ## AI assistance on 17 December 2026
 
@@ -51,3 +52,9 @@ a capped counter title, so the flexible header was retained. Analysis was
 clean and all 27 tests passed. Codex built and installed the debug APK,
 verified both modes across offline cold restarts, captured ten screenshots
 outside Git and restored emulator connectivity and font scale.
+
+For M04.5 Codex implemented and documented the [shared components](reusable_components.md)
+and debug preview, added widget tests and ran analysis, all 49 tests and
+the Android debug build successfully. Codex checked both themes, enlarged
+text, interactions and cold restarts on emulator-5554. The 19 screenshots
+remain outside Git. No authentication or synchronisation was implemented.

@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'core/constants/app_dimensions.dart';
 import 'core/theme/app_theme.dart';
+import 'debug/component_preview.dart';
 import 'features/settings/repositories/theme_preferences_repository.dart';
 import 'features/settings/viewmodels/theme_viewmodel.dart';
 import 'features/settings/views/appearance_screen.dart';
@@ -74,6 +76,16 @@ class _CounterPageState extends State<_CounterPage> {
                         child: Text(widget.title, style: text.headlineMedium),
                       ),
 
+                      if (kDebugMode)
+                        IconButton(
+                          tooltip: 'Development preview',
+                          icon: const Icon(Icons.widgets_outlined),
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const ComponentPreview(),
+                            ),
+                          ),
+                        ),
                       IconButton(
                         tooltip: 'Appearance',
                         icon: const Icon(Icons.palette_outlined),
