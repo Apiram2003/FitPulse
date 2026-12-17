@@ -1,4 +1,4 @@
-# Navigation and guest access · M04.6
+# Navigation and guest access · M04.7
 
 After appearance restoration, FitPulseApp owns one AppRouter for its lifetime.
 MaterialApp uses its generator for initial and named routes. Startup always
@@ -9,16 +9,17 @@ router or tab stack.
 ```mermaid
 flowchart TD
   Startup --> Welcome
-  Welcome -->|Sign In or Create Account| Notice[Development notice]
+  Welcome -->|Sign In or Create Account| Forms[Login or registration]
+  Forms -->|Forgot Password from Login| Recovery[Recovery form]
   Welcome --> Appearance
   Welcome -->|Continue as Guest| Shell[Guest shell]
   Shell --> Tabs[Home / Workout / Nutrition / Health / More]
   Tabs -->|More| Menu[More menu]
   Menu --> Appearance
-  Menu -->|Help or About| Notice
+  Menu -->|Help or About| Notice[Development notice]
   Menu -->|Restricted choice| Dialog[Guest access dialog]
   Dialog -->|Dismiss or continue| Menu
-  Dialog -->|Sign In or Create Account| Notice
+  Dialog -->|Sign In or Create Account| Forms
   Menu -->|Exit Guest Mode| Welcome
   Tabs -->|Back on Home| Welcome
 ```
@@ -35,10 +36,10 @@ screen is registered, even for a policy-eligible user.
 | --- | --- | --- |
 | / and /appearance | Public | Welcome and persistent Appearance |
 | /main | Guest or eligible | Five tabs, currently entered as a local guest |
-| /login, /register, /forgot-password | Public | Reserved, development notice |
+| /login, /register, /forgot-password | Public | Local forms only |
 | /help, /about | Public | Reserved, development notice |
-| /verify-email | Verification required only | Reserved |
-| /profile-setup | Incomplete profile only | Reserved |
+| /verify-email | Verification required only | Verification UI, isolated tests |
+| /profile-setup | Incomplete profile only | Profile UI, isolated tests |
 | /profile, /goals, /analytics, /reports, /sync, /reminders | Eligible only | Reserved, guests see a dialog from More |
 
 Unknown states cannot access protected paths. The router creates only visitor
@@ -52,7 +53,8 @@ independently. A navigation check or dialog cannot secure backend data.
 Guest entry replaces all history. A Material NavigationBar switches a stable
 IndexedStack, retaining More's scroll offset without pushing routes. The first
 four tabs identify future modules without sample records. More uses scrollable
-cards. An account choice in the guest dialog opens only a development notice.
+cards. An account choice in the guest dialog opens the corresponding
+[authentication form](../development/authentication_ui.md) without changing access.
 Dismissal leaves access unchanged. Appearance saves local preferences.
 
 Back dismisses a dialog or pops a detail screen first. On a secondary tab

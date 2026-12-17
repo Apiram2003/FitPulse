@@ -44,6 +44,13 @@ in `lib/debug/` has no application entry point since the counter was removed.
 including `features/settings/views/more_screen.dart`. See the
 [navigation flow and policy](navigation_architecture.md).
 
+## Implemented in M04.7
+
+`lib/core/utils/form_validators.dart` holds reusable rules. Under
+`lib/features/auth/`, five new views use a shared form layout in widgets
+and a route-local feedback model in viewmodels. See the
+[authentication UI](../development/authentication_ui.md) for route restrictions.
+
 ## Planned layout
 
 The target layout includes the implemented constants and theme directories.

@@ -29,7 +29,7 @@ void main() {
       if (choice == 'Sign In' || choice == 'Create Account') {
         expect(find.text(choice), findsOneWidget);
         expect(
-          find.text('This feature is still in development.'),
+          find.text(choice == 'Sign In' ? 'Welcome back' : 'Full name'),
           findsOneWidget,
         );
         await t.pageBack();

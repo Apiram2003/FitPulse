@@ -44,7 +44,7 @@ abstract final class AppTheme {
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius));
     final shape = rounded(AppDimensions.buttonRadius);
     final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppDimensions.smallRadius),
+      borderRadius: BorderRadius.circular(AppDimensions.buttonRadius),
       borderSide: BorderSide(color: muted),
     );
     final focus = border.copyWith(

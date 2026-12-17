@@ -11,7 +11,8 @@
 | M04.3 Colours and typography | Reviewed and approved | Centralised tokens, Inter on the counter, contrast calculations and scaling checks |
 | M04.4 Light and Dark themes | Reviewed and approved | Material themes, Appearance, Provider and local persistence |
 | M04.5 Reusable UI components | Reviewed and approved | Nine shared components, debug preview and 22 additional tests |
-| M04.6 Navigation and routes | Implemented and verified, awaiting review | Welcome, local guest shell, More, central routing and access policy |
+| M04.6 Navigation and routes | Reviewed and approved | Welcome, local guest shell, More, central routing and access policy |
+| M04.7 Authentication UI | Implemented and verified, awaiting review | Five forms, validators and guarded route integration |
 
 ## AI assistance on 17 December 2026
 
@@ -67,3 +68,10 @@ and the debug build passed. Android checks included tab retention, restricted
 access, back, guest exit, appearance restoration and enlarged text. See
 [navigation architecture](../architecture/navigation_architecture.md) for
 the flow, evidence and limits. No authenticated sessions were created.
+
+For M04.7 Codex added [authentication UI](authentication_ui.md), updated
+four obsolete notice checks and added 14 tests. Analysis, all 83 tests and
+the debug build passed. Codex checked the public forms on Android and the
+protected stages in isolated tests. The 18 screenshots remain outside Git.
+Git work continues on feature/m04-ui-foundation from a53e729 with the
+milestone commit `feat: implement authentication screens and form validation`.

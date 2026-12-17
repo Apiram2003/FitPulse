@@ -4,12 +4,20 @@ abstract final class AppRoutes {
   static const main = '/main';
   static const appearance = '/appearance';
 
-  // Reserved. Only explanatory messages are available at this stage.
+  // Presentation only. Verification and profile setup are guarded.
   static const login = '/login';
   static const registration = '/register';
   static const verifyEmail = '/verify-email';
   static const profileSetup = '/profile-setup';
   static const forgotPassword = '/forgot-password';
+  static const auth = {
+    login,
+    registration,
+    forgotPassword,
+    verifyEmail,
+    profileSetup,
+  };
+  // Reserved destinations.
   static const help = '/help';
   static const about = '/about';
   static const personal = {
@@ -21,11 +29,6 @@ abstract final class AppRoutes {
     '/reminders': 'Notifications and Reminders',
   };
   static const unavailable = {
-    login: 'Sign In',
-    registration: 'Create Account',
-    forgotPassword: 'Forgot password',
-    verifyEmail: 'Email verification',
-    profileSetup: 'Profile setup',
     help: 'Help and Support',
     about: 'About FitPulse',
     ...personal,

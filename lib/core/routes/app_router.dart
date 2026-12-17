@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../features/auth/views/welcome_screen.dart';
+import '../../features/auth/views/login_screen.dart';
+import '../../features/auth/views/register_screen.dart';
+import '../../features/auth/views/forgot_password_screen.dart';
+import '../../features/auth/views/profile_setup_screen.dart';
+import '../../features/auth/views/email_verification_screen.dart';
 import '../../features/dashboard/views/main_navigation_screen.dart';
 import '../../features/settings/views/appearance_screen.dart';
 import '../constants/app_dimensions.dart';
@@ -27,6 +32,7 @@ class AppRouter {
         name == AppRoutes.welcome ||
         name == AppRoutes.main ||
         name == AppRoutes.appearance ||
+        AppRoutes.auth.contains(name) ||
         AppRoutes.unavailable.containsKey(name);
     final access = _state;
     final allowed = RouteGuard.allows(name, access);
@@ -41,6 +47,24 @@ class AppRouter {
         );
       }
       switch (name) {
+        case AppRoutes.login:
+          return LoginScreen(
+            onGuest: () {
+              if (access == AccessState.guest) {
+                Navigator.pop(context);
+              } else {
+                _changeGuest(context, true);
+              }
+            },
+          );
+        case AppRoutes.registration:
+          return const RegisterScreen();
+        case AppRoutes.forgotPassword:
+          return const ForgotPasswordScreen();
+        case AppRoutes.verifyEmail:
+          return const EmailVerificationScreen(registeredEmail: null);
+        case AppRoutes.profileSetup:
+          return const ProfileSetupScreen();
         case AppRoutes.welcome:
           return WelcomeScreen(onGuest: () => _changeGuest(context, true));
         case AppRoutes.main:

@@ -32,8 +32,10 @@ void main() {
     (AppRoutes.appearance, 42, 'Page unavailable'),
     (AppRoutes.main, null, 'Access restricted'),
     ('/profile', null, 'Access restricted'),
-    (AppRoutes.login, null, 'This feature is still in development.'),
-    (AppRoutes.registration, null, 'This feature is still in development.'),
+    (AppRoutes.login, null, 'Welcome back'),
+    (AppRoutes.registration, null, 'Full name'),
+    (AppRoutes.verifyEmail, null, 'Access restricted'),
+    (AppRoutes.profileSetup, null, 'Access restricted'),
   ]) {
     testWidgets('Visitor route $name with $args', (t) async {
       await t.pumpWidget(const FitPulseApp());
