@@ -19,7 +19,8 @@
 | M05.4 Backend connection & security | Reviewed and approved | [Connection verification](backend_connection_verification.md), hosted `permission-denied`, 29/29 emulator blocks, 87/87 Flutter tests, debug APK |
 | M06.1 Auth config, legal & architecture | Reviewed and approved | Offline Terms & Privacy (`v1.0`, R. Apiram), password policy `8..4096`, [auth architecture](../architecture/authentication_architecture.md), [config](authentication_configuration.md), 93/93 Flutter tests, 29/29 emulator blocks |
 | M06.2 Registration & email verification | Reviewed and approved | [Registration & verification](registration_and_email_verification.md), `FirebaseAuthRepository`, `AuthSessionController`, 105/105 Flutter tests, 1/1 Auth Emulator test, 29/29 security blocks |
-| M06.3 Login, recovery & session | Implemented, awaiting review | [Login & recovery](login_and_password_recovery.md), `LoginScreen`, `ForgotPasswordScreen`, logout & `authStateChanges`, 114/114 Flutter tests, 1/1 Auth Emulator test, 29/29 security blocks |
+| M06.3 Login, recovery & session | Reviewed and approved | [Login & recovery](login_and_password_recovery.md), `LoginScreen`, `ForgotPasswordScreen`, logout & `authStateChanges`, 114/114 Flutter tests, 1/1 Auth Emulator test, 29/29 security blocks |
+| M06.4 Profile setup & onboarding | Implemented, awaiting review | [Onboarding](profile_setup_and_onboarding.md), `UserProfile`, `FirestoreProfileRepository`, atomic `WriteBatch`, 121/121 Flutter tests, 2/2 emulator integration tests, 29/29 security blocks |
 
 ## AI assistance on 17 December 2026
 
@@ -187,3 +188,14 @@ expanded tests to 114/114 Flutter tests (105 existing + 9 new M06.3 tests),
 1/1 Auth + Firestore Emulator integration test, and 29/29 Firestore security
 blocks, plus Android debug APK verification on `emulator-5554`. Evidence is
 stored under `%USERPROFILE%\Documents\FitPulse-evidence\M06.3\`.
+
+For M06.4, following owner approval of M06.3, Google Antigravity implemented
+`UserProfile` / `ProfileContracts` and `ProfileRepository` /
+`FirestoreProfileRepository` (atomic `WriteBatch` for `users/{uid}` +
+`weight_records/initial_$uid`), extended `AuthSessionController` with
+completed-profile resolution and consent recovery, wired `ProfileSetupScreen`
+and `MainNavigationScreen`, and expanded tests to 121/121 Flutter tests
+(114 existing + 7 new M06.4 tests), 2/2 Auth + Firestore Emulator integration
+tests (including atomic rollback), and 29/29 Firestore security blocks, plus
+Android debug APK verification on `emulator-5554`. Evidence is stored under
+`%USERPROFILE%\Documents\FitPulse-evidence\M06.4\`.

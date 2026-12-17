@@ -16,9 +16,11 @@ import {
 import {
   connectFirestoreEmulator,
   doc,
+  getDoc,
   getFirestore,
   serverTimestamp,
   setDoc,
+  writeBatch,
 } from 'firebase/firestore';
 
 const PROJECT_ID = 'demo-fitpulse';
@@ -113,5 +115,94 @@ describe('Auth Emulator + Firestore Rules Integration (demo-fitpulse)', () => {
 
     await signOut(auth);
     assert.equal(auth.currentUser, null);
+  });
+
+  it('performs atomic profile completion + initial weight batch and rolls back on invalid weight', async () => {
+    const email = `m064-${Date.now()}@example.com`;
+    const cred = await createUserWithEmailAndPassword(auth, email, 'password123');
+    await sendEmailVerification(cred.user);
+    const oobRes = await fetch(
+      `${AUTH_HOST}/emulator/v1/projects/${PROJECT_ID}/oobCodes`,
+    );
+    const oobJson = await oobRes.json();
+    const record = oobJson.oobCodes?.findLast(
+      (c) => c.email === email && c.requestType === 'VERIFY_EMAIL',
+    );
+    await applyActionCode(auth, record.oobCode);
+    await reload(cred.user);
+    await cred.user.getIdToken(true);
+
+    const uid = cred.user.uid;
+    const userRef = doc(db, 'users', uid);
+    const weightRef = doc(db, 'users', uid, 'weight_records', `initial_${uid}`);
+
+    const profilePayload = {
+      uid,
+      fullName: 'Onboarding User',
+      email,
+      dateOfBirth: '2000-05-15',
+      gender: 'prefer_not_to_say',
+      heightCm: 175,
+      profilePhotoPath: null,
+      fitnessObjective: 'general_fitness',
+      experienceLevel: 'beginner',
+      activityLevel: 'moderate',
+      workoutLocation: 'home',
+      preferredWorkoutDays: ['mon', 'wed'],
+      preferredWorkoutTime: '07:30',
+      profileCompleted: true,
+      termsVersion: '1.0',
+      termsAcceptedAt: serverTimestamp(),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+
+    // 1. Atomic rollback when weight_records write fails (weightKg: 0)
+    const badBatch = writeBatch(db);
+    badBatch.set(userRef, profilePayload);
+    badBatch.set(weightRef, {
+      recordId: `initial_${uid}`,
+      weightKg: 0,
+      heightCmSnapshot: 175,
+      recordedAt: serverTimestamp(),
+      recordDate: '2026-12-17',
+      notes: null,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    await assert.rejects(badBatch.commit());
+    const afterRollback = await getDoc(userRef);
+    assert.equal(afterRollback.exists(), false);
+
+    // 2. Valid atomic batch succeeds
+    const goodBatch = writeBatch(db);
+    goodBatch.set(userRef, profilePayload);
+    goodBatch.set(weightRef, {
+      recordId: `initial_${uid}`,
+      weightKg: 70.5,
+      heightCmSnapshot: 175,
+      recordedAt: serverTimestamp(),
+      recordDate: '2026-12-17',
+      notes: null,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    await goodBatch.commit();
+
+    const savedProfile = await getDoc(userRef);
+    const savedWeight = await getDoc(weightRef);
+    assert.equal(savedProfile.exists(), true);
+    assert.equal(savedProfile.data().profileCompleted, true);
+    assert.equal(savedWeight.exists(), true);
+    assert.equal(savedWeight.data().weightKg, 70.5);
+
+    // 3. Cross-user access denial
+    await signOut(auth);
+    const otherEmail = `m064-other-${Date.now()}@example.com`;
+    await createUserWithEmailAndPassword(auth, otherEmail, 'password123');
+    await assert.rejects(getDoc(userRef));
+    await assert.rejects(getDoc(weightRef));
+
+    await signOut(auth);
   });
 });

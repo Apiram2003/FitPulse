@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/routes/route_guard.dart';
 import '../../../core/widgets/empty_state_widget.dart';
+import '../../auth/viewmodels/auth_session_controller.dart';
 import '../../settings/views/more_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
@@ -75,6 +77,26 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   'Guest',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
+              )
+            else if (widget.access == AccessState.eligible)
+              Builder(
+                builder: (context) {
+                  final session = context.watch<AuthSessionController?>();
+                  final name =
+                      session?.profile?.fullName ?? session?.user?.displayName;
+                  if (name == null || name.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.only(
+                      right: AppDimensions.screenPadding,
+                    ),
+                    child: Text(
+                      name,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  );
+                },
               ),
           ],
         ),

@@ -1,9 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
 import '../../../core/routes/route_guard.dart';
 import '../../../core/services/firebase_initialisation_service.dart';
+import '../../profile/models/user_profile.dart';
+import '../../profile/repositories/profile_repository.dart';
 import '../models/auth_models.dart';
 import '../repositories/auth_repository.dart';
 
@@ -20,13 +22,16 @@ enum AuthSessionStatus {
 class AuthSessionController extends ChangeNotifier {
   AuthSessionController(
     this._repository, {
+    ProfileRepository? profileRepository,
     FirebaseInitialisationService? firebase,
     this.resendCooldown = const Duration(seconds: 60),
     DateTime Function()? now,
-  }) : _firebaseService = firebase,
+  }) : _profileRepo = profileRepository,
+       _firebaseService = firebase,
        _now = now ?? DateTime.now;
 
   final AuthRepository _repository;
+  final ProfileRepository? _profileRepo;
   final FirebaseInitialisationService? _firebaseService;
   final Duration resendCooldown;
   final DateTime Function() _now;
@@ -36,6 +41,9 @@ class AuthSessionController extends ChangeNotifier {
 
   AuthUserSnapshot? _user;
   AuthUserSnapshot? get user => _user;
+
+  UserProfile? _profile;
+  UserProfile? get profile => _profile;
 
   bool _isBusy = false;
   bool get isBusy => _isBusy;
@@ -63,6 +71,7 @@ class AuthSessionController extends ChangeNotifier {
             _status == AuthSessionStatus.verifiedIncompleteProfile ||
             _status == AuthSessionStatus.verifiedCompletedProfile) {
           _user = null;
+          _profile = null;
           _termsAcceptedInSession = false;
           _lastVerificationSentAt = null;
           _status = AuthSessionStatus.unauthenticated;
@@ -154,18 +163,20 @@ class AuthSessionController extends ChangeNotifier {
       if (gen != _generation) return;
       if (current == null || current.isAnonymous) {
         _user = null;
+        _profile = null;
         _status = AuthSessionStatus.unauthenticated;
       } else {
         final refreshed = await _repository.reloadAndRefreshIfVerified();
         if (gen != _generation) return;
         _user = refreshed;
         if (refreshed == null || refreshed.isAnonymous) {
+          _profile = null;
           _status = AuthSessionStatus.unauthenticated;
         } else if (!refreshed.emailVerified) {
+          _profile = null;
           _status = AuthSessionStatus.authenticatedUnverified;
         } else {
-          // Profile onboarding persistence is scheduled for M06.4.
-          _status = AuthSessionStatus.verifiedIncompleteProfile;
+          await _resolveVerifiedProfile(refreshed, gen);
         }
       }
     } on AuthFailure catch (e) {
@@ -185,9 +196,39 @@ class AuthSessionController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> _resolveVerifiedProfile(
+    AuthUserSnapshot verifiedUser,
+    int gen,
+  ) async {
+    final repo = _profileRepo;
+    if (repo == null) {
+      _status = AuthSessionStatus.verifiedIncompleteProfile;
+      return;
+    }
+    try {
+      final loaded = await repo.fetchProfile(verifiedUser.uid);
+      if (gen != _generation) return;
+      _profile = loaded;
+      _status = (loaded != null && loaded.profileCompleted)
+          ? AuthSessionStatus.verifiedCompletedProfile
+          : AuthSessionStatus.verifiedIncompleteProfile;
+    } on ProfileFailure catch (e) {
+      if (gen != _generation) return;
+      _profile = null;
+      _status = AuthSessionStatus.recoverableError;
+      _errorMessage = e.message;
+    } catch (_) {
+      if (gen != _generation) return;
+      _profile = null;
+      _status = AuthSessionStatus.recoverableError;
+      _errorMessage = 'Unable to load your profile right now.';
+    }
+  }
+
   void enterGuest() {
     _generation++;
     _user = null;
+    _profile = null;
     _termsAcceptedInSession = false;
     _lastVerificationSentAt = null;
     _errorMessage = null;
@@ -201,6 +242,7 @@ class AuthSessionController extends ChangeNotifier {
     if (_status != AuthSessionStatus.guest) return;
     _generation++;
     _user = null;
+    _profile = null;
     _errorMessage = null;
     _infoMessage = null;
     _isBusy = false;
@@ -334,7 +376,9 @@ class AuthSessionController extends ChangeNotifier {
         return false;
       }
       if (refreshed.emailVerified) {
-        _status = AuthSessionStatus.verifiedIncompleteProfile;
+        await _resolveVerifiedProfile(refreshed, gen);
+        if (gen != _generation) return false;
+        if (_status == AuthSessionStatus.recoverableError) return false;
         _infoMessage = 'Email verified.';
         return true;
       }
@@ -381,6 +425,7 @@ class AuthSessionController extends ChangeNotifier {
     _infoMessage = null;
     // Clear any prior user-scoped in-memory state before account switch.
     _user = null;
+    _profile = null;
     _termsAcceptedInSession = false;
     _lastVerificationSentAt = null;
     notifyListeners();
@@ -393,10 +438,13 @@ class AuthSessionController extends ChangeNotifier {
       );
       if (gen != _generation) return false;
       _user = signedIn;
-      _status = signedIn.emailVerified
-          ? AuthSessionStatus.verifiedIncompleteProfile
-          : AuthSessionStatus.authenticatedUnverified;
-      return true;
+      if (!signedIn.emailVerified) {
+        _status = AuthSessionStatus.authenticatedUnverified;
+        return true;
+      }
+      await _resolveVerifiedProfile(signedIn, gen);
+      if (gen != _generation) return false;
+      return _status != AuthSessionStatus.recoverableError;
     } on AuthFailure catch (e) {
       if (gen != _generation) return false;
       _errorMessage = e.message;
@@ -453,10 +501,114 @@ class AuthSessionController extends ChangeNotifier {
     }
   }
 
+  Future<bool> completeProfile({
+    required String fullName,
+    required DateTime dateOfBirth,
+    String? gender,
+    required double heightCm,
+    required double weightKg,
+    required String fitnessObjective,
+    required String experienceLevel,
+    required String activityLevel,
+    required String workoutLocation,
+    required List<String> preferredWorkoutDays,
+    TimeOfDay? preferredWorkoutTime,
+    bool explicitTermsAccepted = false,
+  }) async {
+    if (_isBusy) return false;
+    if (!(_termsAcceptedInSession || explicitTermsAccepted)) {
+      _errorMessage = 'Accept the terms and privacy policy to continue.';
+      notifyListeners();
+      return false;
+    }
+    final fb = _firebaseService;
+    if (fb != null && fb.status != FirebaseStatus.initialised) {
+      _errorMessage = 'Cloud services are currently unavailable. Please retry.';
+      notifyListeners();
+      return false;
+    }
+    final repo = _profileRepo;
+    final currentUser = _user;
+    if (repo == null ||
+        currentUser == null ||
+        currentUser.isAnonymous ||
+        !currentUser.emailVerified ||
+        currentUser.email == null) {
+      _errorMessage = 'Verified account session required.';
+      notifyListeners();
+      return false;
+    }
+
+    final gen = _generation;
+    _isBusy = true;
+    _errorMessage = null;
+    _infoMessage = null;
+    notifyListeners();
+
+    try {
+      final refreshed = await _repository.reloadAndRefreshIfVerified();
+      if (gen != _generation) return false;
+      if (refreshed == null ||
+          refreshed.isAnonymous ||
+          !refreshed.emailVerified ||
+          refreshed.email == null) {
+        _errorMessage = 'Email verification required before completing profile.';
+        return false;
+      }
+
+      final completed = await repo.completeOnboarding(
+        profile: UserProfile(
+          uid: refreshed.uid,
+          fullName: fullName.trim(),
+          email: refreshed.email!,
+          dateOfBirth: ProfileContracts.formatLocalDate(dateOfBirth),
+          gender: gender,
+          heightCm: heightCm,
+          fitnessObjective: fitnessObjective,
+          experienceLevel: experienceLevel,
+          activityLevel: activityLevel,
+          workoutLocation: workoutLocation,
+          preferredWorkoutDays: preferredWorkoutDays,
+          preferredWorkoutTime: preferredWorkoutTime == null
+              ? null
+              : ProfileContracts.formatTime24h(preferredWorkoutTime),
+          profileCompleted: true,
+          termsVersion: ProfileContracts.termsVersion,
+        ),
+        weightKg: weightKg,
+        recordedAt: _now(),
+      );
+      if (gen != _generation) return false;
+      _user = refreshed;
+      _profile = completed;
+      _termsAcceptedInSession = true;
+      _status = AuthSessionStatus.verifiedCompletedProfile;
+      return true;
+    } on AuthFailure catch (e) {
+      if (gen != _generation) return false;
+      _errorMessage = e.message;
+      return false;
+    } on ProfileFailure catch (e) {
+      if (gen != _generation) return false;
+      _errorMessage = e.message;
+      return false;
+    } catch (_) {
+      if (gen != _generation) return false;
+      _errorMessage = 'Unable to save your profile right now. Please try again.';
+      return false;
+    } finally {
+      if (gen == _generation) {
+        _isBusy = false;
+        notifyListeners();
+      }
+    }
+  }
+
   Future<void> signOut() async {
     _generation++;
     _isBusy = false;
     _user = null;
+    _profile = null;
     _termsAcceptedInSession = false;
     _lastVerificationSentAt = null;
     _errorMessage = null;
