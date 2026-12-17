@@ -1,0 +1,178 @@
+import 'package:firebase_auth/firebase_auth.dart';
+
+import '../models/auth_models.dart';
+
+abstract interface class AuthRepository {
+  Stream<AuthUserSnapshot?> authStateChanges();
+  AuthUserSnapshot? get currentUser;
+
+  Future<RegistrationResult> registerWithEmailAndPassword({
+    required String fullName,
+    required String email,
+    required String password,
+  });
+
+  Future<void> sendVerificationEmail();
+
+  Future<AuthUserSnapshot?> reloadAndRefreshIfVerified();
+
+  Future<void> signOut();
+}
+
+class FirebaseAuthRepository implements AuthRepository {
+  FirebaseAuthRepository({FirebaseAuth? auth}) : _clientOverride = auth;
+
+  final FirebaseAuth? _clientOverride;
+  FirebaseAuth get _client => _clientOverride ?? FirebaseAuth.instance;
+
+  static AuthUserSnapshot? _mapUser(User? user) {
+    if (user == null) return null;
+    return AuthUserSnapshot(
+      uid: user.uid,
+      email: user.email,
+      displayName: user.displayName,
+      emailVerified: user.emailVerified,
+      isAnonymous: user.isAnonymous,
+    );
+  }
+
+  @override
+  Stream<AuthUserSnapshot?> authStateChanges() =>
+      _client.authStateChanges().map(_mapUser);
+
+  @override
+  AuthUserSnapshot? get currentUser => _mapUser(_client.currentUser);
+
+  @override
+  Future<RegistrationResult> registerWithEmailAndPassword({
+    required String fullName,
+    required String email,
+    required String password,
+  }) async {
+    final trimmedEmail = email.trim();
+    final trimmedName = fullName.trim();
+    late final UserCredential credential;
+    try {
+      credential = await _client.createUserWithEmailAndPassword(
+        email: trimmedEmail,
+        password: password,
+      );
+    } on FirebaseAuthException catch (e) {
+      throw AuthErrorMapper.fromFirebaseCode(e.code);
+    } catch (_) {
+      throw const AuthFailure(
+        AuthExceptionCode.unknown,
+        'Unable to create account right now. Please try again.',
+      );
+    }
+
+    final user = credential.user;
+    if (user == null) {
+      throw const AuthFailure(
+        AuthExceptionCode.unknown,
+        'Unable to complete registration. Please try again.',
+      );
+    }
+
+    String? warning;
+    try {
+      await user.updateDisplayName(trimmedName);
+    } on FirebaseAuthException {
+      warning =
+          'Account created, but your profile name could not be updated yet.';
+    } catch (_) {
+      warning =
+          'Account created, but your profile name could not be updated yet.';
+    }
+
+    var verificationSent = false;
+    try {
+      await user.sendEmailVerification();
+      verificationSent = true;
+    } on FirebaseAuthException catch (e) {
+      final mapped = AuthErrorMapper.fromFirebaseCode(e.code);
+      warning =
+          'Account created, but we could not send the verification email: ${mapped.message}';
+    } catch (_) {
+      warning =
+          'Account created, but we could not send the verification email. Use Resend to try again.';
+    }
+
+    final snapshot =
+        _mapUser(_client.currentUser) ?? _mapUser(user)!;
+    return RegistrationResult(
+      user: snapshot,
+      verificationEmailSent: verificationSent,
+      warningMessage: warning,
+    );
+  }
+
+  @override
+  Future<void> sendVerificationEmail() async {
+    final user = _client.currentUser;
+    if (user == null) {
+      throw const AuthFailure(
+        AuthExceptionCode.sessionExpired,
+        'Your session has expired. Please sign in again.',
+      );
+    }
+    try {
+      await user.sendEmailVerification();
+    } on FirebaseAuthException catch (e) {
+      throw AuthErrorMapper.fromFirebaseCode(e.code);
+    } catch (_) {
+      throw const AuthFailure(
+        AuthExceptionCode.verificationSendFailed,
+        'Could not send verification email. Please try again.',
+      );
+    }
+  }
+
+  @override
+  Future<AuthUserSnapshot?> reloadAndRefreshIfVerified() async {
+    final user = _client.currentUser;
+    if (user == null) {
+      throw const AuthFailure(
+        AuthExceptionCode.sessionExpired,
+        'Your session has expired. Please sign in again.',
+      );
+    }
+    try {
+      await user.reload();
+      final refreshed = _client.currentUser;
+      if (refreshed == null) {
+        throw const AuthFailure(
+          AuthExceptionCode.sessionExpired,
+          'Your session has expired. Please sign in again.',
+        );
+      }
+      if (refreshed.emailVerified) {
+        await refreshed.getIdToken(true);
+      }
+      return _mapUser(_client.currentUser);
+    } on AuthFailure {
+      rethrow;
+    } on FirebaseAuthException catch (e) {
+      throw AuthErrorMapper.fromFirebaseCode(e.code);
+    } catch (_) {
+      throw const AuthFailure(
+        AuthExceptionCode.unknown,
+        'Unable to check verification status. Please try again.',
+      );
+    }
+  }
+
+  @override
+  Future<void> signOut() async {
+    try {
+      await _client.signOut();
+    } on FirebaseAuthException catch (e) {
+      throw AuthErrorMapper.fromFirebaseCode(e.code);
+    } catch (_) {
+      throw const AuthFailure(
+        AuthExceptionCode.unknown,
+        'Unable to sign out right now.',
+      );
+    }
+  }
+}

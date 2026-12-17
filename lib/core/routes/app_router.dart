@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../features/auth/viewmodels/auth_session_controller.dart';
 import '../../features/auth/views/welcome_screen.dart';
 import '../../features/auth/views/login_screen.dart';
 import '../../features/auth/views/register_screen.dart';
@@ -16,12 +17,27 @@ import 'app_routes.dart';
 import 'route_guard.dart';
 
 class AppRouter {
+  AppRouter({this.session});
+
+  final AuthSessionController? session;
   AccessState _state = AccessState.visitor;
+
+  AccessState get _currentAccess => session?.accessState ?? _state;
 
   void _changeGuest(BuildContext context, bool enter) {
     final next = enter ? AccessState.guest : AccessState.visitor;
-    if (_state == next || ModalRoute.of(context)?.isCurrent != true) return;
-    _state = next;
+    if (_currentAccess == next || ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    if (session != null) {
+      if (enter) {
+        session!.enterGuest();
+      } else {
+        session!.exitGuest();
+      }
+    } else {
+      _state = next;
+    }
     Navigator.of(context).pushNamedAndRemoveUntil(
       enter ? AppRoutes.main : AppRoutes.welcome,
       (_) => false,
@@ -37,7 +53,7 @@ class AppRouter {
         AppRoutes.legal.contains(name) ||
         AppRoutes.auth.contains(name) ||
         AppRoutes.unavailable.containsKey(name);
-    final access = _state;
+    final access = _currentAccess;
     final allowed = RouteGuard.allows(name, access);
     Widget build(BuildContext context) {
       if (!known || settings.arguments != null) {
@@ -65,7 +81,7 @@ class AppRouter {
         case AppRoutes.forgotPassword:
           return const ForgotPasswordScreen();
         case AppRoutes.verifyEmail:
-          return const EmailVerificationScreen(registeredEmail: null);
+          return EmailVerificationScreen(registeredEmail: session?.user?.email);
         case AppRoutes.profileSetup:
           return const ProfileSetupScreen();
         case AppRoutes.welcome:

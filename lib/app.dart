@@ -4,20 +4,27 @@ import 'package:provider/provider.dart';
 import 'core/routes/app_router.dart';
 import 'core/services/firebase_initialisation_service.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/viewmodels/auth_session_controller.dart';
 import 'features/settings/repositories/theme_preferences_repository.dart';
 import 'features/settings/viewmodels/theme_viewmodel.dart';
 
 class FitPulseApp extends StatefulWidget {
-  const FitPulseApp({super.key, this.initializedTheme, this.firebase});
+  const FitPulseApp({
+    super.key,
+    this.initializedTheme,
+    this.firebase,
+    this.authSession,
+  });
   final FirebaseInitialisationService? firebase;
   final ThemeViewModel? initializedTheme;
+  final AuthSessionController? authSession;
 
   @override
   State<FitPulseApp> createState() => _FitPulseAppState();
 }
 
 class _FitPulseAppState extends State<FitPulseApp> {
-  final router = AppRouter();
+  late final router = AppRouter(session: widget.authSession);
   @override
   Widget build(BuildContext context) {
     final app = ChangeNotifierProvider(
@@ -41,9 +48,16 @@ class _FitPulseAppState extends State<FitPulseApp> {
         ),
       ),
     );
+    Widget root = app;
     final firebase = widget.firebase;
-    if (firebase == null) return app;
-    return ChangeNotifierProvider.value(value: firebase, child: app);
+    if (firebase != null) {
+      root = ChangeNotifierProvider.value(value: firebase, child: root);
+    }
+    final session = widget.authSession;
+    if (session != null) {
+      root = ChangeNotifierProvider.value(value: session, child: root);
+    }
+    return root;
   }
 
   Widget _startupStatus(BuildContext context, Widget? navigator) {

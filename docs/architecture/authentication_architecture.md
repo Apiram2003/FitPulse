@@ -19,6 +19,12 @@
 6. `verifiedCompletedProfile` — `email_verified == true && profileCompleted == true` -> eligible for `/main` and personal features.
 7. `recoverableError` — Auth/network/profile fetch failure; never treated as authenticated.
 
+## Implementation Status (M06.2)
+
+- Implemented `AuthRepository` / `FirebaseAuthRepository`, `AuthSessionController` (7 states + generation-guarded async safety + 60s resend cooldown), and `AuthErrorMapper`.
+- Wired `RegisterScreen`, `EmailVerificationScreen`, `AppRouter`, `FitPulseApp`, and `main.dart` for live Email/Password registration and verification while keeping Guest Mode local without Anonymous Auth.
+- Login, password recovery (`M06.3`), and profile onboarding `WriteBatch` (`M06.4`) remain scheduled for subsequent milestones.
+
 ## Security Contracts
 
 - **Registration:** Minimum 8 and maximum 4096 characters in app validation (`FormValidators.registrationPassword`, without trimming), aligned with the owner-verified Firebase Console password policy (Require enforcement, 8..4096, complexity toggles disabled).
