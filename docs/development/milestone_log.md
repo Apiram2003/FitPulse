@@ -12,7 +12,8 @@
 | M04.4 Light and Dark themes | Reviewed and approved | Material themes, Appearance, Provider and local persistence |
 | M04.5 Reusable UI components | Reviewed and approved | Nine shared components, debug preview and 22 additional tests |
 | M04.6 Navigation and routes | Reviewed and approved | Welcome, local guest shell, More, central routing and access policy |
-| M04.7 Authentication UI | Implemented and verified, awaiting review | Five forms, validators and guarded route integration |
+| M04.7 Authentication UI | Reviewed and approved | Five forms, validators and guarded route integration |
+| M05.1 Firebase environment | Partial, owner login required | CLI tools installed, project discovery blocked |
 
 ## AI assistance on 17 December 2026
 
@@ -75,3 +76,10 @@ the debug build passed. Codex checked the public forms on Android and the
 protected stages in isolated tests. The 18 screenshots remain outside Git.
 Git work continues on feature/m04-ui-foundation from a53e729 with the
 milestone commit `feat: implement authentication screens and form validation`.
+
+For M05.1 Codex verified the baseline, installed the official global CLIs,
+reviewed tagged plugin requirements, documented [the environment plan](firebase_environment_setup.md)
+and extended credential ignore patterns. Analysis was clean and 83 tests passed.
+The CLI could not authenticate to list projects. No remote resources or app
+configuration changed. Redacted evidence is outside Git in
+`%USERPROFILE%\Documents\FitPulse-evidence\M05.1\`.

@@ -46,3 +46,18 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Local Firebase tooling, environment secrets and private credentials
+.firebase/
+firebase-tools.json
+firebase-debug.log*
+.env
+.env.*
+!.env.example
+*firebase-adminsdk*.json
+*service-account*.json
+*serviceAccount*.json
+*service_account*.json
+application_default_credentials.json
+*.pem
+*.p12
