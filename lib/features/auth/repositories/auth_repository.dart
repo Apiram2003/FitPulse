@@ -12,6 +12,13 @@ abstract interface class AuthRepository {
     required String password,
   });
 
+  Future<AuthUserSnapshot> signInWithEmailAndPassword({
+    required String email,
+    required String password,
+  });
+
+  Future<void> sendPasswordResetEmail({required String email});
+
   Future<void> sendVerificationEmail();
 
   Future<AuthUserSnapshot?> reloadAndRefreshIfVerified();
@@ -105,6 +112,55 @@ class FirebaseAuthRepository implements AuthRepository {
       verificationEmailSent: verificationSent,
       warningMessage: warning,
     );
+  }
+
+  @override
+  Future<AuthUserSnapshot> signInWithEmailAndPassword({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final credential = await _client.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final user = credential.user;
+      if (user == null || user.isAnonymous) {
+        throw const AuthFailure(
+          AuthExceptionCode.invalidCredentials,
+          'Invalid email or password.',
+        );
+      }
+      if (user.emailVerified) {
+        await user.getIdToken(true);
+      }
+      return _mapUser(_client.currentUser) ?? _mapUser(user)!;
+    } on AuthFailure {
+      rethrow;
+    } on FirebaseAuthException catch (e) {
+      throw AuthErrorMapper.fromFirebaseCode(e.code);
+    } catch (_) {
+      throw const AuthFailure(
+        AuthExceptionCode.unknown,
+        'Unable to sign in right now. Please try again.',
+      );
+    }
+  }
+
+  @override
+  Future<void> sendPasswordResetEmail({required String email}) async {
+    try {
+      await _client.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (e) {
+      // Avoid disclosing whether an email address is registered.
+      if (e.code == 'user-not-found') return;
+      throw AuthErrorMapper.fromFirebaseCode(e.code);
+    } catch (_) {
+      throw const AuthFailure(
+        AuthExceptionCode.unknown,
+        'Unable to process your request right now. Please try again.',
+      );
+    }
   }
 
   @override

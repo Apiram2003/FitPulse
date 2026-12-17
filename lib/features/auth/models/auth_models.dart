@@ -1,5 +1,6 @@
 enum AuthExceptionCode {
   invalidEmail,
+  invalidCredentials,
   weakPassword,
   emailAlreadyInUse,
   networkRequestFailed,
@@ -58,6 +59,13 @@ abstract final class AuthErrorMapper {
           AuthExceptionCode.invalidEmail,
           'Enter a valid email address.',
         );
+      case 'wrong-password':
+      case 'user-not-found':
+      case 'invalid-credential':
+        return const AuthFailure(
+          AuthExceptionCode.invalidCredentials,
+          'Invalid email or password.',
+        );
       case 'weak-password':
         return const AuthFailure(
           AuthExceptionCode.weakPassword,
@@ -85,7 +93,6 @@ abstract final class AuthErrorMapper {
         );
       case 'user-token-expired':
       case 'invalid-user-token':
-      case 'user-not-found':
       case 'requires-recent-login':
         return const AuthFailure(
           AuthExceptionCode.sessionExpired,

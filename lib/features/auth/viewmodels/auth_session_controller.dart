@@ -52,6 +52,31 @@ class AuthSessionController extends ChangeNotifier {
 
   DateTime? _lastVerificationSentAt;
   int _generation = 0;
+  StreamSubscription<AuthUserSnapshot?>? _authSub;
+
+  void _ensureAuthObserver() {
+    _authSub ??= _repository.authStateChanges().listen((snapshot) {
+      if (_isBusy || _status == AuthSessionStatus.guest) return;
+      if (snapshot == null || snapshot.isAnonymous) {
+        if (_user != null ||
+            _status == AuthSessionStatus.authenticatedUnverified ||
+            _status == AuthSessionStatus.verifiedIncompleteProfile ||
+            _status == AuthSessionStatus.verifiedCompletedProfile) {
+          _user = null;
+          _termsAcceptedInSession = false;
+          _lastVerificationSentAt = null;
+          _status = AuthSessionStatus.unauthenticated;
+          notifyListeners();
+        }
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    super.dispose();
+  }
 
   AccessState get accessState {
     switch (_status) {
@@ -96,7 +121,22 @@ class AuthSessionController extends ChangeNotifier {
     final fb = _firebaseService;
     if (fb != null) {
       if (fb.status == FirebaseStatus.initialising) {
-        await fb.start();
+        final done = Completer<void>();
+        void onChanged() {
+          if (fb.status != FirebaseStatus.initialising && !done.isCompleted) {
+            done.complete();
+          }
+        }
+
+        fb.addListener(onChanged);
+        unawaited(fb.start());
+        try {
+          if (fb.status == FirebaseStatus.initialising) {
+            await done.future;
+          }
+        } finally {
+          fb.removeListener(onChanged);
+        }
       }
       if (gen != _generation) return;
       if (fb.status == FirebaseStatus.failed) {
@@ -108,6 +148,7 @@ class AuthSessionController extends ChangeNotifier {
       }
     }
 
+    _ensureAuthObserver();
     try {
       final current = _repository.currentUser;
       if (gen != _generation) return;
@@ -193,6 +234,7 @@ class AuthSessionController extends ChangeNotifier {
     _infoMessage = null;
     notifyListeners();
 
+    _ensureAuthObserver();
     try {
       final result = await _repository.registerWithEmailAndPassword(
         fullName: fullName,
@@ -246,6 +288,7 @@ class AuthSessionController extends ChangeNotifier {
     _infoMessage = null;
     notifyListeners();
 
+    _ensureAuthObserver();
     try {
       await _repository.sendVerificationEmail();
       if (gen != _generation) return false;
@@ -280,6 +323,7 @@ class AuthSessionController extends ChangeNotifier {
     _infoMessage = null;
     notifyListeners();
 
+    _ensureAuthObserver();
     try {
       final refreshed = await _repository.reloadAndRefreshIfVerified();
       if (gen != _generation) return false;
@@ -318,6 +362,97 @@ class AuthSessionController extends ChangeNotifier {
     }
   }
 
+  Future<bool> signIn({
+    required String email,
+    required String password,
+  }) async {
+    if (_isBusy) return false;
+    final fb = _firebaseService;
+    if (fb != null && fb.status != FirebaseStatus.initialised) {
+      _errorMessage =
+          'Cloud services are currently unavailable. Please retry.';
+      notifyListeners();
+      return false;
+    }
+
+    final gen = _generation;
+    _isBusy = true;
+    _errorMessage = null;
+    _infoMessage = null;
+    // Clear any prior user-scoped in-memory state before account switch.
+    _user = null;
+    _termsAcceptedInSession = false;
+    _lastVerificationSentAt = null;
+    notifyListeners();
+
+    _ensureAuthObserver();
+    try {
+      final signedIn = await _repository.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      if (gen != _generation) return false;
+      _user = signedIn;
+      _status = signedIn.emailVerified
+          ? AuthSessionStatus.verifiedIncompleteProfile
+          : AuthSessionStatus.authenticatedUnverified;
+      return true;
+    } on AuthFailure catch (e) {
+      if (gen != _generation) return false;
+      _errorMessage = e.message;
+      return false;
+    } catch (_) {
+      if (gen != _generation) return false;
+      _errorMessage = 'Unable to sign in right now. Please try again.';
+      return false;
+    } finally {
+      if (gen == _generation) {
+        _isBusy = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<bool> sendPasswordReset({required String email}) async {
+    if (_isBusy) return false;
+    final fb = _firebaseService;
+    if (fb != null && fb.status != FirebaseStatus.initialised) {
+      _errorMessage =
+          'Cloud services are currently unavailable. Please retry.';
+      notifyListeners();
+      return false;
+    }
+
+    final gen = _generation;
+    _isBusy = true;
+    _errorMessage = null;
+    _infoMessage = null;
+    notifyListeners();
+
+    _ensureAuthObserver();
+    try {
+      await _repository.sendPasswordResetEmail(email: email);
+      if (gen != _generation) return false;
+      _infoMessage =
+          'If an account exists for this email address, password reset instructions will be sent.';
+      return true;
+    } on AuthFailure catch (e) {
+      if (gen != _generation) return false;
+      _errorMessage = e.message;
+      return false;
+    } catch (_) {
+      if (gen != _generation) return false;
+      _errorMessage =
+          'Unable to process your request right now. Please try again.';
+      return false;
+    } finally {
+      if (gen == _generation) {
+        _isBusy = false;
+        notifyListeners();
+      }
+    }
+  }
+
   Future<void> signOut() async {
     _generation++;
     _isBusy = false;
@@ -328,6 +463,7 @@ class AuthSessionController extends ChangeNotifier {
     _infoMessage = null;
     _status = AuthSessionStatus.unauthenticated;
     notifyListeners();
+    _ensureAuthObserver();
     try {
       await _repository.signOut();
     } catch (_) {

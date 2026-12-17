@@ -18,7 +18,8 @@
 | M05.3 Firestore structure & rules | Reviewed and approved | `(default)` DB in `asia-south1`, [data model](../architecture/firestore_data_model.md), [rules](firestore_security_rules.md), owner-verified SHA-256 `DAC87B41`, 29/29 blocks (186 assertions) |
 | M05.4 Backend connection & security | Reviewed and approved | [Connection verification](backend_connection_verification.md), hosted `permission-denied`, 29/29 emulator blocks, 87/87 Flutter tests, debug APK |
 | M06.1 Auth config, legal & architecture | Reviewed and approved | Offline Terms & Privacy (`v1.0`, R. Apiram), password policy `8..4096`, [auth architecture](../architecture/authentication_architecture.md), [config](authentication_configuration.md), 93/93 Flutter tests, 29/29 emulator blocks |
-| M06.2 Registration & email verification | Implemented, awaiting review | [Registration & verification](registration_and_email_verification.md), `FirebaseAuthRepository`, `AuthSessionController`, 105/105 Flutter tests, 1/1 Auth Emulator test, 29/29 security blocks |
+| M06.2 Registration & email verification | Reviewed and approved | [Registration & verification](registration_and_email_verification.md), `FirebaseAuthRepository`, `AuthSessionController`, 105/105 Flutter tests, 1/1 Auth Emulator test, 29/29 security blocks |
+| M06.3 Login, recovery & session | Implemented, awaiting review | [Login & recovery](login_and_password_recovery.md), `LoginScreen`, `ForgotPasswordScreen`, logout & `authStateChanges`, 114/114 Flutter tests, 1/1 Auth Emulator test, 29/29 security blocks |
 
 ## AI assistance on 17 December 2026
 
@@ -175,3 +176,14 @@ was clean, 105/105 Flutter tests passed (93 existing + 12 new M06.2 tests),
 Firestore security blocks passed, and the debug APK was verified on
 `emulator-5554`. No hosted accounts were created or live emails sent. Evidence
 is stored under `%USERPROFILE%\Documents\FitPulse-evidence\M06.2\`.
+
+For M06.3, following owner approval of M06.2, Google Antigravity extended
+`AuthErrorMapper`, `AuthRepository` / `FirebaseAuthRepository`, and
+`AuthSessionController` with `signInWithEmailAndPassword`, `sendPasswordResetEmail`
+(privacy-conscious confirmation), `authStateChanges` observation, and
+account-switch state clearing; wired `LoginScreen`, `ForgotPasswordScreen`,
+`ProfileSetupScreen` sign-out, and `MoreScreen` logout confirmation; and
+expanded tests to 114/114 Flutter tests (105 existing + 9 new M06.3 tests),
+1/1 Auth + Firestore Emulator integration test, and 29/29 Firestore security
+blocks, plus Android debug APK verification on `emulator-5554`. Evidence is
+stored under `%USERPROFILE%\Documents\FitPulse-evidence\M06.3\`.

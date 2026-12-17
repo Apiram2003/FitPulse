@@ -5,6 +5,7 @@ import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/route_guard.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/confirmation_dialog.dart';
 import '../../../core/widgets/guest_access_dialog.dart';
 
 class MoreScreen extends StatelessWidget {
@@ -77,7 +78,18 @@ class MoreScreen extends StatelessWidget {
             label: access == AccessState.guest ? 'Exit Guest Mode' : 'Logout',
             icon: Icons.logout,
             variant: AppButtonVariant.outlined,
-            onPressed: onExit,
+            onPressed: () async {
+              if (access == AccessState.guest) {
+                onExit();
+                return;
+              }
+              final confirmed = await const ConfirmationDialog(
+                title: 'Sign out?',
+                message: 'You will need to sign in again to access your account.',
+                confirmLabel: 'Logout',
+              ).show(context);
+              if (confirmed && context.mounted) onExit();
+            },
           ),
         ],
       ),

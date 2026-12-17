@@ -8,6 +8,8 @@ import {
   getAuth,
   reload,
   sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
   signOut,
   updateProfile,
 } from 'firebase/auth';
@@ -84,6 +86,30 @@ describe('Auth Emulator + Firestore Rules Integration (demo-fitpulse)', () => {
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
+
+    await signOut(auth);
+    assert.equal(auth.currentUser, null);
+
+    // Reject wrong password on sign-in
+    await assert.rejects(
+      signInWithEmailAndPassword(auth, email, 'wrong-password'),
+    );
+
+    // Sign in with valid password and verified account
+    const signedIn = await signInWithEmailAndPassword(auth, email, 'password123');
+    assert.equal(signedIn.user.uid, cred.user.uid);
+    assert.equal(signedIn.user.emailVerified, true);
+
+    // Trigger password reset email in Auth Emulator
+    await sendPasswordResetEmail(auth, email);
+    const resetOobRes = await fetch(
+      `${AUTH_HOST}/emulator/v1/projects/${PROJECT_ID}/oobCodes`,
+    );
+    const resetOobJson = await resetOobRes.json();
+    const resetRecord = resetOobJson.oobCodes?.findLast(
+      (c) => c.email === email && c.requestType === 'PASSWORD_RESET',
+    );
+    assert.ok(resetRecord?.oobCode, 'Expected PASSWORD_RESET oobCode from Auth Emulator');
 
     await signOut(auth);
     assert.equal(auth.currentUser, null);

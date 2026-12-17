@@ -89,7 +89,17 @@ class AppRouter {
         case AppRoutes.main:
           return MainNavigationScreen(
             access: access,
-            onExit: () => _changeGuest(context, false),
+            onExit: () async {
+              if (session != null && access != AccessState.guest) {
+                await session!.signOut();
+                if (!context.mounted) return;
+                Navigator.of(
+                  context,
+                ).pushNamedAndRemoveUntil(AppRoutes.welcome, (_) => false);
+              } else {
+                _changeGuest(context, false);
+              }
+            },
           );
         case AppRoutes.appearance:
           return const AppearanceScreen();

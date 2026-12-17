@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_dimensions.dart';
+import '../../../core/routes/app_routes.dart';
 import '../../../core/utils/form_validators.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../viewmodels/auth_session_controller.dart';
 import '../widgets/auth_form.dart';
 
 class ProfileSetupScreen extends StatelessWidget {
@@ -164,6 +167,22 @@ class ProfileSetupScreen extends StatelessWidget {
           ),
           FormValidators.selection,
         ),
+      ],
+      links: [
+        if (context.watch<AuthSessionController?>() != null)
+          AppButton(
+            label: 'Sign Out',
+            variant: AppButtonVariant.text,
+            onPressed: () async {
+              await context.read<AuthSessionController>().signOut();
+              if (!context.mounted) return;
+              Navigator.pushNamedAndRemoveUntil(
+                context,
+                AppRoutes.welcome,
+                (_) => false,
+              );
+            },
+          ),
       ],
     );
   }
