@@ -258,7 +258,7 @@ void main() {
 
         await t.tap(find.text('Workout'));
         await t.pumpAndSettle();
-        await t.tap(find.text('Open Exercise Library'));
+        await t.tap(find.text('Exercise Library'));
         await t.pump();
         await t.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 50)),

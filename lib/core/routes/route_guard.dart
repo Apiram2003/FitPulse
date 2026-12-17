@@ -24,8 +24,11 @@ abstract final class RouteGuard {
         return true;
       case AppRoutes.main:
       case AppRoutes.exerciseLibrary:
+      case AppRoutes.workoutTemplates:
       case AppRoutes.foodLibrary:
         return state == AccessState.guest || state == AccessState.eligible;
+      case AppRoutes.workoutHistory:
+        return state == AccessState.eligible;
       case AppRoutes.verifyEmail:
         return state == AccessState.verificationRequired;
       case AppRoutes.profileSetup:

@@ -238,3 +238,33 @@ Light & Dark themes), and documented the work in
 AI contribution: Google Antigravity authored the data utilities, bundled JSON
 datasets, library UI/tests, and documentation, verified via automated tests
 and Android emulator execution.
+
+For M07.2 (**Complete**), following owner approval of M07.1, Google
+Antigravity implemented the complete Workout Management module using MVVM,
+Repository Pattern, Provider, and Material 3:
+- Models (`CustomExercise`, `WorkoutPlan`, `WorkoutPlanExercise`,
+  `WorkoutSession`, `WorkoutSessionExercise`, `WorkoutSetRecord`) aligned with
+  the approved `users/{uid}/custom_exercises`, `workout_plans`, and
+  `workout_sessions` Firestore contracts.
+- `WorkoutRepository` and `FirestoreWorkoutRepository` with UID scoping,
+  `includeMetadataChanges: true` sync metadata, and atomic `WriteBatch`
+  `finishPlannedWorkout` updates.
+- `WorkoutViewModel` with `bindSession`, `SubscriptionBag` cleanup, duplicate
+  active-session/submission prevention, `Timer.periodic` rest timer, and
+  Workout History statistics.
+- Functional `WorkoutDashboardTab`, `ExerciseLibraryScreen` (integrated custom
+  exercise CRUD + read-only bundled exercises), `WorkoutTemplatesScreen`,
+  `WorkoutPlanEditorScreen`, `ActiveWorkoutScreen`, and `WorkoutHistoryScreen`,
+  with Guest Mode `GuestAccessDialog` restrictions and offline
+  `SyncStatusIndicator` support.
+- Verified **0** analysis issues, **147/147** Flutter tests, **29/29**
+  Firestore security blocks (**186** assertions), **2/2** Auth+Firestore
+  emulator tests, **8/8** Android E2E Workout scenarios (`tool/android_workout_e2e.ps1`)
+  on `emulator-5554` (`demo-fitpulse`), and restored the normal `fitpulse-apiram`
+  debug APK and Light mode. Documented in `docs/development/workout_management.md`;
+  evidence saved under `%USERPROFILE%\Documents\FitPulse-evidence\M07.2\`.
+AI contribution: Google Antigravity implemented the Workout models, repository,
+ViewModel, UI screens, `workout_module_test.dart`, `tool/android_workout_e2e.ps1`,
+and documentation, and diagnosed/fixed dialog controller disposal, lazy
+`FirestoreWorkoutRepository` binding before async Firebase initialization, and
+scroll/timer automation selectors, verified against actual tool outputs.

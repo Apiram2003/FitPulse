@@ -4,6 +4,8 @@ abstract final class AppRoutes {
   static const main = '/main';
   static const appearance = '/appearance';
   static const exerciseLibrary = '/exercise-library';
+  static const workoutTemplates = '/workout-templates';
+  static const workoutHistory = '/workout-history';
   static const foodLibrary = '/food-library';
 
   // Presentation only. Verification and profile setup are guarded.

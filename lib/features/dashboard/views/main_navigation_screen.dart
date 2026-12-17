@@ -9,6 +9,7 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../auth/viewmodels/auth_session_controller.dart';
 import '../../settings/views/more_screen.dart';
+import '../../workout/views/workout_dashboard_tab.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({
@@ -47,14 +48,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         ),
       ),
     ),
-    _LibraryHubTab(
-      title: 'Exercise Library',
-      description: 'Browse 44 bundled exercises offline by muscle group, tracking type, and equipment.',
-      buttonLabel: 'Open Exercise Library',
-      routeName: AppRoutes.exerciseLibrary,
-      emptyIcon: tabs[1].$2,
-      emptyTitle: tabs[1].$4,
-    ),
+    const WorkoutDashboardTab(),
     _LibraryHubTab(
       title: 'Food Library',
       description: 'Browse 54 Sri Lankan and international foods offline with gram-based nutrition calculation.',

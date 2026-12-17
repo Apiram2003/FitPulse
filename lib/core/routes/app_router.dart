@@ -13,6 +13,8 @@ import '../../features/legal/views/legal_document_screen.dart';
 import '../../features/nutrition/views/food_library_screen.dart';
 import '../../features/settings/views/appearance_screen.dart';
 import '../../features/workout/views/exercise_library_screen.dart';
+import '../../features/workout/views/workout_history_screen.dart';
+import '../../features/workout/views/workout_templates_screen.dart';
 import '../constants/app_dimensions.dart';
 import '../widgets/empty_state_widget.dart';
 import 'app_routes.dart';
@@ -52,6 +54,8 @@ class AppRouter {
         name == AppRoutes.welcome ||
         name == AppRoutes.main ||
         name == AppRoutes.exerciseLibrary ||
+        name == AppRoutes.workoutTemplates ||
+        name == AppRoutes.workoutHistory ||
         name == AppRoutes.foodLibrary ||
         name == AppRoutes.appearance ||
         AppRoutes.legal.contains(name) ||
@@ -108,6 +112,10 @@ class AppRouter {
           return const AppearanceScreen();
         case AppRoutes.exerciseLibrary:
           return const ExerciseLibraryScreen();
+        case AppRoutes.workoutTemplates:
+          return const WorkoutTemplatesScreen();
+        case AppRoutes.workoutHistory:
+          return const WorkoutHistoryScreen();
         case AppRoutes.foodLibrary:
           return const FoodLibraryScreen();
         case AppRoutes.termsOfService:
