@@ -65,9 +65,7 @@ works without modifying permanent PATH. No runtime upgrades or app changes.
   [FitPulse overview](https://console.firebase.google.com/project/fitpulse-apiram/overview)
   with the authorised account, confirm the overview loads and check Spark
   under Usage and billing. Keep billing and Analytics disabled.
-- M05.1 project creation is complete. Await M05.2 approval before Android
-  registration, dependency installation or FlutterFire configuration.
-  Firestore, location selection, providers and deployments remain deferred.
+- M05.1 was reviewed and approved. See [M05.2 integration](firebase_sdk_integration.md) for the subsequent Android registration and SDK setup. Firestore, location selection, providers and deployments remain deferred.
 
 ## Region recommendation
 

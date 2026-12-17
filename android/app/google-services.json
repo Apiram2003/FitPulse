@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "818525826040",
+    "project_id": "fitpulse-apiram",
+    "storage_bucket": "fitpulse-apiram.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:818525826040:android:1c967ada79a0b3a29b040d",
+        "android_client_info": {
+          "package_name": "com.fitpulse.fitpulse"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyASqfHglg-nn0tiCSMqmOV9GDa35oQ2IX4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

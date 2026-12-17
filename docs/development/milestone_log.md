@@ -13,7 +13,8 @@
 | M04.5 Reusable UI components | Reviewed and approved | Nine shared components, debug preview and 22 additional tests |
 | M04.6 Navigation and routes | Reviewed and approved | Welcome, local guest shell, More, central routing and access policy |
 | M04.7 Authentication UI | Reviewed and approved | Five forms, validators and guarded route integration |
-| M05.1 Firebase environment | Project created and verified | FitPulse active on Spark, browser access unverified, M05.2 awaiting approval |
+| M05.1 Firebase environment | Reviewed and approved | FitPulse active on Spark, browser access unverified |
+| M05.2 Android FlutterFire | Implemented, awaiting review | [SDK setup and evidence](firebase_sdk_integration.md), 87 passing tests, debug APK |
 
 ## AI assistance on 17 December 2026
 
@@ -87,6 +88,14 @@ number `818525826040`) using Firebase CLI. Both original IDs remained listed.
 The CLI and Google APIs confirmed ACTIVE status. Billing was disabled with
 no linked account (Spark), and Analytics was unlinked. Browser console access
 remains unverified. Analysis and all 83 tests passed before and after creation.
-No application changes or integrations were made. M05.2 awaits approval.
+No application changes or integrations were made during M05.1.
 Redacted evidence is outside Git in
 `%USERPROFILE%\Documents\FitPulse-evidence\M05.1\`.
+
+For M05.2 Codex assisted with Android registration, FlutterFire configuration,
+the three dependencies, startup and retry, four isolated tests, documentation,
+configuration review and Android emulator checks. The work resumed from
+uncommitted changes on `feature/m04-ui-foundation` at `9741719`.
+The milestone commit is `feat: integrate FlutterFire SDK and Firebase initialisation`.
+See `%USERPROFILE%\Documents\FitPulse-evidence\M05.2\git-verification.txt`
+for the local and origin comparison. M05.3 requires separate approval.

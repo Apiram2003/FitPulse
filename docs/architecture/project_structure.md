@@ -100,11 +100,23 @@ At the app root, Provider will supply shared services and repositories.
 Scope ViewModels to their consumers and recreate user-scoped state when
 accounts change. Bind guest views to local demo data only.
 
-M05 will introduce Firebase according to approved contracts. Firebase Auth
+Firebase Auth
 will supply identity for user-owned Firestore paths. Enforce ownership with
 rules and gate personal access on email verification and profile completion.
 Firestore persistence will support offline work with stable IDs. Show pending
 writes separately from confirmed server state.
+
+## Implemented in M05.2
+
+- `lib/main.dart` restores appearance and starts Firebase before runApp.
+- `lib/core/services/firebase_initialisation_service.dart` owns SDK readiness
+  and checks the default Android app against generated `lib/firebase_options.dart`.
+- `lib/app.dart` provides readiness to descendants and renders retry above
+  the navigator. The router owns access separately.
+- `test/core/firebase_startup_test.dart` injects isolated startup operations.
+
+See [Android integration](../development/firebase_sdk_integration.md) for
+native files, package versions, startup flow and verification limits.
 
 ## Planned testing
 
