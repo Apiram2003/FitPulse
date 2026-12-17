@@ -113,14 +113,21 @@ void main() {
         expect(find.byIcon(Icons.check_circle), findsOneWidget);
       }
 
-      await tap(find.byIcon(Icons.add));
-      await tap(find.byTooltip('Appearance'));
+      await tester.ensureVisible(find.text('Continue as Guest'));
+      await tap(find.text('Continue as Guest'));
+      await tap(find.text('More'));
+      await tester.ensureVisible(find.text('Appearance'));
+      await tap(find.text('Appearance'));
       check('Light Mode', Brightness.light);
       await tap(find.text('Dark Mode'));
       check('Dark Mode', Brightness.dark);
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.text('1'), findsOneWidget);
+      expect(find.text('Appearance'), findsOneWidget);
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        4,
+      );
       await tester.pumpWidget(const SizedBox());
       expect(store.value, "dark");
       final restored = ThemeViewModel(repo);

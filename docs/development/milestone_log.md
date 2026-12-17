@@ -10,7 +10,8 @@
 | M04.2 Dependencies and assets | Reviewed and approved | Three direct packages, four static Inter fonts, licence and bundle verification |
 | M04.3 Colours and typography | Reviewed and approved | Centralised tokens, Inter on the counter, contrast calculations and scaling checks |
 | M04.4 Light and Dark themes | Reviewed and approved | Material themes, Appearance, Provider and local persistence |
-| M04.5 Reusable UI components | Implemented and verified, awaiting review | Nine shared components, debug preview and 22 additional tests |
+| M04.5 Reusable UI components | Reviewed and approved | Nine shared components, debug preview and 22 additional tests |
+| M04.6 Navigation and routes | Implemented and verified, awaiting review | Welcome, local guest shell, More, central routing and access policy |
 
 ## AI assistance on 17 December 2026
 
@@ -58,3 +59,11 @@ and debug preview, added widget tests and ran analysis, all 49 tests and
 the Android debug build successfully. Codex checked both themes, enlarged
 text, interactions and cold restarts on emulator-5554. The 19 screenshots
 remain outside Git. No authentication or synchronisation was implemented.
+
+For M04.6 Codex replaced the counter with Welcome, centralised routing and
+added a local guest shell, More and a deny-by-default policy. Codex adapted
+five counter-dependent tests and added twenty cases. Analysis, 69 tests
+and the debug build passed. Android checks included tab retention, restricted
+access, back, guest exit, appearance restoration and enlarged text. See
+[navigation architecture](../architecture/navigation_architecture.md) for
+the flow, evidence and limits. No authenticated sessions were created.

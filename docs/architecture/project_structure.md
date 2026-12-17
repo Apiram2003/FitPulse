@@ -3,9 +3,8 @@
 ## Application foundation (M04.1)
 
 - `lib/main.dart` restores appearance before starting FitPulseApp.
-- `lib/app.dart` owns the MaterialApp title, theme binding and private counter
-  page. The counter uses local widget state and is temporary.
-- `test/widget_test.dart` checks the title and counter increment.
+- `lib/app.dart` owns the MaterialApp title, theme binding and router.
+- `test/widget_test.dart` checks the title and guest entry.
 
 ## Implemented in M04.2
 
@@ -19,7 +18,7 @@ the font manifest and files.
 - `lib/core/theme/app_colors.dart` defines the brand, theme, module and status colours.
 - `lib/core/theme/app_typography.dart` maps Inter roles to Material TextTheme.
 - `lib/core/constants/app_dimensions.dart` supplies spacing and component sizes.
-- The counter uses theme tokens and Inter. Tests mirror these directories under
+- Welcome uses theme tokens and Inter. Tests mirror these directories under
   `test/core/`. See the [design system](../development/design_system.md) for
   contrast limits and typography.
 
@@ -27,15 +26,23 @@ the font manifest and files.
 
 `lib/core/theme/app_theme.dart` defines Material themes. Under
 `lib/features/settings/`, the Appearance view uses the Provider-supplied
-ThemeViewModel which delegates to ThemePreferencesRepository. The standalone
-route is temporary until More is implemented. See [theme implementation](../development/theme_implementation.md).
+ThemeViewModel which delegates to ThemePreferencesRepository. The Appearance
+route opens from Welcome or More. See [theme implementation](../development/theme_implementation.md).
 
 ## Implemented in M04.5
 
 `lib/core/widgets/` holds the [nine shared presentation components](../development/reusable_components.md).
 Their inputs and callbacks keep storage, network state and authorisation
 with the caller. Tests live in `test/core/widgets/`. The isolated preview
-in `lib/debug/` is reachable only from the debug counter.
+in `lib/debug/` has no application entry point since the counter was removed.
+
+## Implemented in M04.6
+
+`lib/core/routes/` contains AppRoutes, AppRouter and RouteGuard.
+`features/auth/views/welcome_screen.dart` starts guest navigation.
+`features/dashboard/views/main_navigation_screen.dart` owns the five tabs,
+including `features/settings/views/more_screen.dart`. See the
+[navigation flow and policy](navigation_architecture.md).
 
 ## Planned layout
 

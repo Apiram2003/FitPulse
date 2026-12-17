@@ -23,7 +23,7 @@ void main() {
     }
   });
   for (final scale in [1.0, 2.0]) {
-    testWidgets('Counter uses Inter and usable controls at scale $scale', (
+    testWidgets('Welcome uses Inter and usable controls at scale $scale', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(320, 480);
@@ -34,9 +34,8 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpWidget(const FitPulseApp());
       for (final (label, size) in [
-        ('FitPulse', 24),
-        ('You have pushed the button this many times:', 16),
-        ('0', 32),
+        ('FitPulse', 32),
+        ('Explore FitPulse as a guest.', 16),
       ]) {
         final finder = find.text(label);
         final style = tester.widget<Text>(finder).style!;
@@ -47,12 +46,14 @@ void main() {
           16 * scale,
         );
       }
-      final button = find.byType(FloatingActionButton);
+      final button = find.widgetWithText(TextButton, 'Continue as Guest');
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
       final size = tester.getSize(button);
       expect(size.shortestSide, greaterThanOrEqualTo(48));
       await tester.tap(button);
-      await tester.pump();
-      expect(find.text('1'), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.text('Dashboard'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

@@ -1,0 +1,34 @@
+import 'app_routes.dart';
+
+enum AccessState {
+  visitor,
+  guest,
+  verificationRequired,
+  profileIncomplete,
+  eligible,
+  unknown,
+}
+
+abstract final class RouteGuard {
+  static bool allows(String? route, AccessState state) {
+    switch (route) {
+      case AppRoutes.welcome:
+      case AppRoutes.appearance:
+      case AppRoutes.login:
+      case AppRoutes.registration:
+      case AppRoutes.forgotPassword:
+      case AppRoutes.help:
+      case AppRoutes.about:
+        return true;
+      case AppRoutes.main:
+        return state == AccessState.guest || state == AccessState.eligible;
+      case AppRoutes.verifyEmail:
+        return state == AccessState.verificationRequired;
+      case AppRoutes.profileSetup:
+        return state == AccessState.profileIncomplete;
+      default:
+        return AppRoutes.personal.containsKey(route) &&
+            state == AccessState.eligible;
+    }
+  }
+}

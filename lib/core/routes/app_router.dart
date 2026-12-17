@@ -1,0 +1,84 @@
+import 'package:flutter/material.dart';
+
+import '../../features/auth/views/welcome_screen.dart';
+import '../../features/dashboard/views/main_navigation_screen.dart';
+import '../../features/settings/views/appearance_screen.dart';
+import '../constants/app_dimensions.dart';
+import '../widgets/empty_state_widget.dart';
+import 'app_routes.dart';
+import 'route_guard.dart';
+
+class AppRouter {
+  AccessState _state = AccessState.visitor;
+
+  void _changeGuest(BuildContext context, bool enter) {
+    final next = enter ? AccessState.guest : AccessState.visitor;
+    if (_state == next || ModalRoute.of(context)?.isCurrent != true) return;
+    _state = next;
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      enter ? AppRoutes.main : AppRoutes.welcome,
+      (_) => false,
+    );
+  }
+
+  Route<void> generate(RouteSettings settings) {
+    final name = settings.name;
+    final known =
+        name == AppRoutes.welcome ||
+        name == AppRoutes.main ||
+        name == AppRoutes.appearance ||
+        AppRoutes.unavailable.containsKey(name);
+    final access = _state;
+    final allowed = RouteGuard.allows(name, access);
+    Widget build(BuildContext context) {
+      if (!known || settings.arguments != null) {
+        return const _Notice('Page unavailable', 'This link is invalid.');
+      }
+      if (!allowed) {
+        return const _Notice(
+          'Access restricted',
+          'This destination is unavailable with your current access.',
+        );
+      }
+      switch (name) {
+        case AppRoutes.welcome:
+          return WelcomeScreen(onGuest: () => _changeGuest(context, true));
+        case AppRoutes.main:
+          return MainNavigationScreen(
+            access: access,
+            onExit: () => _changeGuest(context, false),
+          );
+        case AppRoutes.appearance:
+          return const AppearanceScreen();
+        default:
+          return _Notice(
+            AppRoutes.unavailable[name]!,
+            'This feature is still in development.',
+          );
+      }
+    }
+
+    return MaterialPageRoute<void>(settings: settings, builder: build);
+  }
+}
+
+class _Notice extends StatelessWidget {
+  const _Notice(this.title, this.message);
+  final String title, message;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(),
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppDimensions.screenPadding),
+          child: EmptyStateWidget(
+            icon: Icons.info_outline,
+            title: title,
+            description: message,
+          ),
+        ),
+      ),
+    ),
+  );
+}
