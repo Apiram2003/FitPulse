@@ -1,0 +1,758 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Authentication, Ownership & Onboarding Helpers
+    // -------------------------------------------------------------------------
+
+    function isSignedIn() {
+      return request.auth != null &&
+        request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email is string &&
+        request.auth.token.email.size() > 0;
+    }
+
+    function isVerifiedOwner(uid) {
+      return isOwner(uid) && isEmailVerified();
+    }
+
+    function userDocPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function isProfileCompleted(uid) {
+      return exists(userDocPath(uid)) &&
+        get(userDocPath(uid)).data.profileCompleted == true;
+    }
+
+    function isProfileCompletedAfter(uid) {
+      return existsAfter(userDocPath(uid)) &&
+        getAfter(userDocPath(uid)).data.profileCompleted == true;
+    }
+
+    function isEligibleOwner(uid) {
+      return isVerifiedOwner(uid) && isProfileCompleted(uid);
+    }
+
+    // Allows atomic batch: profile completion + initial weight record creation.
+    function isEligibleOrCompletingOwner(uid) {
+      return isVerifiedOwner(uid) && isProfileCompletedAfter(uid);
+    }
+
+    // -------------------------------------------------------------------------
+    // Common Field Validation Helpers
+    // -------------------------------------------------------------------------
+
+    function hasOnlyAllowedKeys(allowed) {
+      return request.resource.data.keys().hasOnly(allowed);
+    }
+
+    function hasAllRequiredKeys(required) {
+      return request.resource.data.keys().hasAll(required);
+    }
+
+    function unchanged(field) {
+      return request.resource.data[field] == resource.data[field];
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function isOptionalNullableString(data, key, maxLen) {
+      return !(key in data) ||
+        data[key] == null ||
+        (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidDateString(val) {
+      return val is string && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidTimeString(val) {
+      return val is string && val.matches('^([01]\\d|2[0-3]):[0-5]\\d$');
+    }
+
+    function isFiniteNumber(val) {
+      return (val is int) ||
+        (val is float && !math.isNaN(val) && (val - val) == 0);
+    }
+
+    function isPositiveNumber(val) {
+      return isFiniteNumber(val) && val > 0;
+    }
+
+    function isNonNegativeNumber(val) {
+      return isFiniteNumber(val) && val >= 0;
+    }
+
+    function isPositiveInt(val) {
+      return val is int && val > 0;
+    }
+
+    function isNonNegativeInt(val) {
+      return val is int && val >= 0;
+    }
+
+    function isNullablePositiveNumber(data, key) {
+      return !(key in data) || data[key] == null || isPositiveNumber(data[key]);
+    }
+
+    function isNullableNonNegativeNumber(data, key) {
+      return !(key in data) || data[key] == null || isNonNegativeNumber(data[key]);
+    }
+
+    function isNullableDateString(data, key) {
+      return !(key in data) || data[key] == null || isValidDateString(data[key]);
+    }
+
+    function isNullableTimestamp(data, key) {
+      return !(key in data) || data[key] == null || data[key] is timestamp;
+    }
+
+    function isServerTimestamp(val) {
+      return val is timestamp && val == request.time;
+    }
+
+    function isValidDifficulty(val) {
+      return val in ['beginner', 'intermediate', 'advanced'];
+    }
+
+    function isValidLocation(val) {
+      return val in ['home', 'gym', 'outdoors', 'no_preference'];
+    }
+
+    function isValidMealCategory(val) {
+      return val in ['breakfast', 'lunch', 'dinner', 'snacks'];
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection 01: users/{uid}
+    // -------------------------------------------------------------------------
+
+    function validUserOptionalValues(data) {
+      return (!('dateOfBirth' in data) || data.dateOfBirth == null || isValidDateString(data.dateOfBirth)) &&
+        (!('gender' in data) || data.gender == null || data.gender in ['woman', 'man', 'non_binary', 'prefer_not_to_say']) &&
+        isNullablePositiveNumber(data, 'heightCm') &&
+        (!('profilePhotoPath' in data) || data.profilePhotoPath == null) &&
+        (!('fitnessObjective' in data) || data.fitnessObjective == null || data.fitnessObjective in ['general_fitness', 'build_strength', 'improve_endurance', 'manage_weight', 'other']) &&
+        (!('experienceLevel' in data) || data.experienceLevel == null || isValidDifficulty(data.experienceLevel)) &&
+        (!('activityLevel' in data) || data.activityLevel == null || data.activityLevel in ['low', 'moderate', 'high']) &&
+        (!('workoutLocation' in data) || data.workoutLocation == null || isValidLocation(data.workoutLocation)) &&
+        (!('preferredWorkoutDays' in data) || data.preferredWorkoutDays == null || (data.preferredWorkoutDays is list && data.preferredWorkoutDays.size() <= 7)) &&
+        (!('preferredWorkoutTime' in data) || data.preferredWorkoutTime == null || isValidTimeString(data.preferredWorkoutTime));
+    }
+
+    function validCompletedUserProfile(data) {
+      return isValidDateString(data.dateOfBirth) &&
+        isPositiveNumber(data.heightCm) &&
+        data.fitnessObjective in ['general_fitness', 'build_strength', 'improve_endurance', 'manage_weight', 'other'] &&
+        isValidDifficulty(data.experienceLevel) &&
+        data.activityLevel in ['low', 'moderate', 'high'] &&
+        isValidLocation(data.workoutLocation) &&
+        data.preferredWorkoutDays is list &&
+        data.preferredWorkoutDays.size() <= 7;
+    }
+
+    function validUserDocBase(uid) {
+      let data = request.resource.data;
+      return hasOnlyAllowedKeys([
+          'uid', 'fullName', 'email', 'dateOfBirth', 'gender', 'heightCm',
+          'profilePhotoPath', 'fitnessObjective', 'experienceLevel',
+          'activityLevel', 'workoutLocation', 'preferredWorkoutDays',
+          'preferredWorkoutTime', 'profileCompleted', 'termsVersion',
+          'termsAcceptedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        hasAllRequiredKeys([
+          'uid', 'fullName', 'email', 'profileCompleted',
+          'termsVersion', 'termsAcceptedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid == uid &&
+        isNonEmptyString(data.fullName, 120) &&
+        data.email == request.auth.token.email &&
+        data.profileCompleted is bool &&
+        data.termsVersion == '1.0' &&
+        data.termsAcceptedAt is timestamp &&
+        data.createdAt is timestamp &&
+        isServerTimestamp(data.updatedAt) &&
+        validUserOptionalValues(data) &&
+        (!data.profileCompleted || validCompletedUserProfile(data));
+    }
+
+    match /users/{uid} {
+      allow read: if isVerifiedOwner(uid);
+      allow create: if isVerifiedOwner(uid) &&
+        validUserDocBase(uid) &&
+        isServerTimestamp(request.resource.data.createdAt) &&
+        isServerTimestamp(request.resource.data.termsAcceptedAt);
+      allow update: if isVerifiedOwner(uid) &&
+        validUserDocBase(uid) &&
+        unchanged('uid') &&
+        unchanged('createdAt') &&
+        unchanged('termsAcceptedAt') &&
+        (!resource.data.profileCompleted || request.resource.data.profileCompleted == true);
+      allow delete: if false;
+
+      // -----------------------------------------------------------------------
+      // Collection 02: users/{uid}/custom_exercises/{exerciseId}
+      // -----------------------------------------------------------------------
+
+      match /custom_exercises/{exerciseId} {
+        function validExercise(create) {
+          let data = request.resource.data;
+          return hasOnlyAllowedKeys([
+              'exerciseId', 'name', 'muscleGroup', 'trackingType',
+              'equipment', 'difficulty', 'description', 'notes',
+              'createdAt', 'updatedAt'
+            ]) &&
+            hasAllRequiredKeys([
+              'exerciseId', 'name', 'muscleGroup', 'trackingType',
+              'difficulty', 'createdAt', 'updatedAt'
+            ]) &&
+            data.exerciseId == exerciseId &&
+            isNonEmptyString(data.name, 120) &&
+            isNonEmptyString(data.muscleGroup, 80) &&
+            data.trackingType in ['strength', 'bodyweight', 'cardio', 'time_based'] &&
+            isOptionalNullableString(data, 'equipment', 80) &&
+            isValidDifficulty(data.difficulty) &&
+            isOptionalNullableString(data, 'description', 1000) &&
+            isOptionalNullableString(data, 'notes', 1000) &&
+            (create ? isServerTimestamp(data.createdAt) : unchanged('createdAt')) &&
+            isServerTimestamp(data.updatedAt);
+        }
+
+        allow read: if isEligibleOwner(uid);
+        allow create: if isEligibleOwner(uid) && validExercise(true);
+        allow update: if isEligibleOwner(uid) && unchanged('exerciseId') && validExercise(false);
+        allow delete: if isEligibleOwner(uid);
+      }
+
+      // -----------------------------------------------------------------------
+      // Collection 03: users/{uid}/workout_plans/{planId}
+      // -----------------------------------------------------------------------
+
+      match /workout_plans/{planId} {
+        function validWorkoutPlan(create) {
+          let data = request.resource.data;
+          return hasOnlyAllowedKeys([
+              'planId', 'workoutName', 'scheduledDate', 'location',
+              'difficulty', 'estimatedDurationMinutes', 'exercises',
+              'notes', 'status', 'sourceTemplateId', 'createdAt', 'updatedAt'
+            ]) &&
+            hasAllRequiredKeys([
+              'planId', 'workoutName', 'scheduledDate', 'location',
+              'difficulty', 'estimatedDurationMinutes', 'exercises',
+              'status', 'createdAt', 'updatedAt'
+            ]) &&
+            data.planId == planId &&
+            isNonEmptyString(data.workoutName, 120) &&
+            isValidDateString(data.scheduledDate) &&
+            isValidLocation(data.location) &&
+            isValidDifficulty(data.difficulty) &&
+            isPositiveInt(data.estimatedDurationMinutes) &&
+            data.exercises is list &&
+            data.exercises.size() <= 50 &&
+            isOptionalNullableString(data, 'notes', 1000) &&
+            data.status in ['scheduled', 'completed', 'skipped', 'cancelled'] &&
+            isOptionalNullableString(data, 'sourceTemplateId', 120) &&
+            (create ? isServerTimestamp(data.createdAt) : unchanged('createdAt')) &&
+            isServerTimestamp(data.updatedAt);
+        }
+
+        allow read: if isEligibleOwner(uid);
+        allow create: if isEligibleOwner(uid) && validWorkoutPlan(true);
+        allow update: if isEligibleOwner(uid) && unchanged('planId') && validWorkoutPlan(false);
+        allow delete: if isEligibleOwner(uid);
+      }
+
+      // -----------------------------------------------------------------------
+      // Collection 04: users/{uid}/workout_sessions/{sessionId}
+      // -----------------------------------------------------------------------
+
+      match /workout_sessions/{sessionId} {
+        function validWorkoutSession(create) {
+          let data = request.resource.data;
+          return hasOnlyAllowedKeys([
+              'sessionId', 'planId', 'workoutName', 'startedAt', 'completedAt',
+              'durationSeconds', 'exerciseRecords', 'totalExercises',
+              'completedExercises', 'status', 'notes', 'createdAt', 'updatedAt'
+            ]) &&
+            hasAllRequiredKeys([
+              'sessionId', 'workoutName', 'startedAt', 'durationSeconds',
+              'exerciseRecords', 'totalExercises', 'completedExercises',
+              'status', 'createdAt', 'updatedAt'
+            ]) &&
+            data.sessionId == sessionId &&
+            isOptionalNullableString(data, 'planId', 120) &&
+            isNonEmptyString(data.workoutName, 120) &&
+            data.startedAt is timestamp &&
+            isNullableTimestamp(data, 'completedAt') &&
+            (!('completedAt' in data) || data.completedAt == null || data.completedAt >= data.startedAt) &&
+            isNonNegativeInt(data.durationSeconds) &&
+            data.exerciseRecords is list &&
+            data.exerciseRecords.size() <= 50 &&
+            isNonNegativeInt(data.totalExercises) &&
+            isNonNegativeInt(data.completedExercises) &&
+            data.completedExercises <= data.totalExercises &&
+            data.status in ['in_progress', 'completed', 'partially_completed', 'skipped', 'cancelled'] &&
+            isOptionalNullableString(data, 'notes', 1000) &&
+            (create ? isServerTimestamp(data.createdAt) : unchanged('createdAt')) &&
+            isServerTimestamp(data.updatedAt);
+        }
+
+        allow read: if isEligibleOwner(uid);
+        allow create: if isEligibleOwner(uid) && validWorkoutSession(true);
+        allow update: if isEligibleOwner(uid) && unchanged('sessionId') && validWorkoutSession(false);
+        allow delete: if isEligibleOwner(uid);
+      }
+
+      // -----------------------------------------------------------------------
+      // Collection 05: users/{uid}/custom_foods/{foodId}
+      // -----------------------------------------------------------------------
+
+      match /custom_foods/{foodId} {
+        function validCustomFood(create) {
+          let data = request.resource.data;
+          return hasOnlyAllowedKeys([
+              'foodId', 'foodName', 'category', 'origin',
+              'caloriesPer100g', 'proteinPer100g', 'carbohydratesPer100g',
+              'fatPer100g', 'fibrePer100g', 'servingSizes',
+              'nutritionSource', 'createdAt', 'updatedAt'
+            ]) &&
+            hasAllRequiredKeys([
+              'foodId', 'foodName', 'category', 'origin',
+              'caloriesPer100g', 'proteinPer100g', 'carbohydratesPer100g',
+              'fatPer100g', 'servingSizes', 'nutritionSource',
+              'createdAt', 'updatedAt'
+            ]) &&
+            data.foodId == foodId &&
+            isNonEmptyString(data.foodName, 120) &&
+            isNonEmptyString(data.category, 80) &&
+            isNonEmptyString(data.origin, 80) &&
+            isNonNegativeNumber(data.caloriesPer100g) &&
+            isNonNegativeNumber(data.proteinPer100g) &&
+            isNonNegativeNumber(data.carbohydratesPer100g) &&
+            isNonNegativeNumber(data.fatPer100g) &&
+            isNullableNonNegativeNumber(data, 'fibrePer100g') &&
+            data.servingSizes is list &&
+            data.servingSizes.size() <= 20 &&
+            isNonEmptyString(data.nutritionSource, 120) &&
+            (create ? isServerTimestamp(data.createdAt) : unchanged('createdAt')) &&
+            isServerTimestamp(data.updatedAt);
+        }
+
+        allow read: if isEligibleOwner(uid);
+        allow create: if isEligibleOwner(uid) && validCustomFood(true);
+        allow update: if isEligibleOwner(uid) && unchanged('foodId') && validCustomFood(false);
+        allow delete: if isEligibleOwner(uid);
+      }
+
+      // -----------------------------------------------------------------------
+      // Collection 06: users/{uid}/meal_records/{mealId}
+      // -----------------------------------------------------------------------
+
+      match /meal_records/{mealId} {
+        function validMealRecord(create) {
+          let data = request.resource.data;
+          return hasOnlyAllowedKeys([
+              'mealId', 'mealCategory', 'mealDate', 'recordedAt',
+              'foodItems', 'totalCalories', 'totalProtein',
+              'totalCarbohydrates', 'totalFat', 'totalFibre',
+              'sourceMealPlanId', 'notes', 'createdAt', 'updatedAt'
+            ]) &&
+            hasAllRequiredKeys([
+              'mealId', 'mealCategory', 'mealDate', 'recordedAt',
+              'foodItems', 'totalCalories', 'totalProtein',
+              'totalCarbohydrates', 'totalFat', 'createdAt', 'updatedAt'
+            ]) &&
+            data.mealId == mealId &&
+            isValidMealCategory(data.mealCategory) &&
+            isValidDateString(data.mealDate) &&
+            data.recordedAt is timestamp &&
+            data.foodItems is list &&
+            data.foodItems.size() >= 1 &&
+            data.foodItems.size() <= 50 &&
+            isNonNegativeNumber(data.totalCalories) &&
+            isNonNegativeNumber(data.totalProtein) &&
+            isNonNegativeNumber(data.totalCarbohydrates) &&
+            isNonNegativeNumber(data.totalFat) &&
+            isNullableNonNegativeNumber(data, 'totalFibre') &&
+            isOptionalNullableString(data, 'sourceMealPlanId', 120) &&
+            isOptionalNullableString(data, 'notes', 1000) &&
+            (create ? isServerTimestamp(data.createdAt) : unchanged('createdAt')) &&
+            isServerTimestamp(data.updatedAt);
+        }
+
+        allow read: if isEligibleOwner(uid);
+        allow create: if isEligibleOwner(uid) && validMealRecord(true);
+        allow update: if isEligibleOwner(uid) && unchanged('mealId') && validMealRecord(false);
+        allow delete: if isEligibleOwner(uid);
+      }
+
+      // -----------------------------------------------------------------------
+      // Collection 07: users/{uid}/meal_plans/{mealPlanId}
+      // -----------------------------------------------------------------------
+
+      match /meal_plans/{mealPlanId} {
+        function validMealPlan(create) {
+          let data = request.resource.data;
+          return hasOnlyAllowedKeys([
+              'mealPlanId', 'mealCategory', 'plannedDate', 'plannedTime',
+              'foodItems', 'estimatedCalories', 'status', 'consumedMealId',
+              'notes', 'createdAt', 'updatedAt'
+            ]) &&
+            hasAllRequiredKeys([
+              'mealPlanId', 'mealCategory', 'plannedDate', 'plannedTime',
+              'foodItems', 'estimatedCalories', 'status',
+              'createdAt', 'updatedAt'
+            ]) &&
+            data.mealPlanId == mealPlanId &&
+            isValidMealCategory(data.mealCategory) &&
+            isValidDateString(data.plannedDate) &&
+            isValidTimeString(data.plannedTime) &&
+            data.foodItems is list &&
+            data.foodItems.size() >= 1 &&
+            data.foodItems.size() <= 50 &&
+            isNonNegativeNumber(data.estimatedCalories) &&
+            data.status in ['planned', 'consumed', 'skipped', 'cancelled'] &&
+            isOptionalNullableString(data, 'consumedMealId', 120) &&
+            isOptionalNullableString(data, 'notes', 1000) &&
+            (create ? isServerTimestamp(data.createdAt) : unchanged('createdAt')) &&
+            isServerTimestamp(data.updatedAt);
+        }
+
+        allow read: if isEligibleOwner(uid);
+        allow create: if isEligibleOwner(uid) && validMealPlan(true);
+        allow update: if isEligibleOwner(uid) && unchanged('mealPlanId') && validMealPlan(false);
+        allow delete: if isEligibleOwner(uid);
+      }
+
+      // -----------------------------------------------------------------------
+      // Collection 08: users/{uid}/favourite_foods/{favouriteId}
+      // -----------------------------------------------------------------------
+
+      match /favourite_foods/{favouriteId} {
+        function validFavouriteFood() {
+          let data = request.resource.data;
+          return hasOnlyAllowedKeys(['foodId', 'foodSource', 'createdAt']) &&
+            hasAllRequiredKeys(['foodId', 'foodSource', 'createdAt']) &&
+            data.foodSource in ['bundled', 'custom'] &&
+            isNonEmptyString(data.foodId, 120) &&
+            favouriteId == data.foodSource + '_' + data.foodId &&
+            isServerTimestamp(data.createdAt);
+        }
+
+        allow read: if isEligibleOwner(uid);
+        allow create: if isEligibleOwner(uid) && validFavouriteFood();
+        allow update: if false;
+        allow delete: if isEligibleOwner(uid);
+      }
+
+      // -----------------------------------------------------------------------
+      // Collection 09: users/{uid}/weight_records/{recordId}
+      // -----------------------------------------------------------------------
+
+      match /weight_records/{recordId} {
+        function validWeightRecord(create) {
+          let data = request.resource.data;
+          return hasOnlyAllowedKeys([
+              'recordId', 'weightKg', 'heightCmSnapshot', 'recordedAt',
+              'recordDate', 'notes', 'createdAt', 'updatedAt'
+            ]) &&
+            hasAllRequiredKeys([
+              'recordId', 'weightKg', 'heightCmSnapshot', 'recordedAt',
+              'recordDate', 'createdAt', 'updatedAt'
+            ]) &&
+            data.recordId == recordId &&
+            isPositiveNumber(data.weightKg) &&
+            isPositiveNumber(data.heightCmSnapshot) &&
+            data.recordedAt is timestamp &&
+            isValidDateString(data.recordDate) &&
+            isOptionalNullableString(data, 'notes', 1000) &&
+            (create ? isServerTimestamp(data.createdAt) : unchanged('createdAt')) &&
+            isServerTimestamp(data.updatedAt);
+        }
+
+        allow read: if isEligibleOwner(uid);
+        allow create: if isEligibleOrCompletingOwner(uid) && validWeightRecord(true);
+        allow update: if isEligibleOwner(uid) && unchanged('recordId') && validWeightRecord(false);
+        allow delete: if isEligibleOwner(uid);
+      }
+
+      // -----------------------------------------------------------------------
+      // Collection 10: users/{uid}/water_records/{recordId}
+      // -----------------------------------------------------------------------
+
+      match /water_records/{recordId} {
+        function validWaterRecord(create) {
+          let data = request.resource.data;
+          return hasOnlyAllowedKeys([
+              'recordId', 'quantityMl', 'recordedAt', 'recordDate',
+              'notes', 'createdAt', 'updatedAt'
+            ]) &&
+            hasAllRequiredKeys([
+              'recordId', 'quantityMl', 'recordedAt', 'recordDate',
+              'createdAt', 'updatedAt'
+            ]) &&
+            data.recordId == recordId &&
+            isPositiveInt(data.quantityMl) &&
+            data.recordedAt is timestamp &&
+            isValidDateString(data.recordDate) &&
+            isOptionalNullableString(data, 'notes', 1000) &&
+            (create ? isServerTimestamp(data.createdAt) : unchanged('createdAt')) &&
+            isServerTimestamp(data.updatedAt);
+        }
+
+        allow read: if isEligibleOwner(uid);
+        allow create: if isEligibleOwner(uid) && validWaterRecord(true);
+        allow update: if isEligibleOwner(uid) && unchanged('recordId') && validWaterRecord(false);
+        allow delete: if isEligibleOwner(uid);
+      }
+
+      // -----------------------------------------------------------------------
+      // Collection 11: users/{uid}/sleep_records/{recordId}
+      // -----------------------------------------------------------------------
+
+      match /sleep_records/{recordId} {
+        function validSleepRecord(create) {
+          let data = request.resource.data;
+          let inBedMs = data.wakeUpTime.toMillis() - data.bedtime.toMillis();
+          let minBedMinutes = inBedMs / 60000;
+          let maxBedMinutes = (inBedMs + 59999) / 60000;
+          return hasOnlyAllowedKeys([
+              'recordId', 'bedtime', 'wakeUpTime', 'sleepDate',
+              'awakeDurationMinutes', 'sleepDurationMinutes',
+              'sleepQuality', 'notes', 'createdAt', 'updatedAt'
+            ]) &&
+            hasAllRequiredKeys([
+              'recordId', 'bedtime', 'wakeUpTime', 'sleepDate',
+              'awakeDurationMinutes', 'sleepDurationMinutes',
+              'createdAt', 'updatedAt'
+            ]) &&
+            data.recordId == recordId &&
+            data.bedtime is timestamp &&
+            data.wakeUpTime is timestamp &&
+            data.wakeUpTime > data.bedtime &&
+            isValidDateString(data.sleepDate) &&
+            isNonNegativeInt(data.awakeDurationMinutes) &&
+            data.awakeDurationMinutes * 60000 <= inBedMs &&
+            isPositiveInt(data.sleepDurationMinutes) &&
+            data.sleepDurationMinutes >= minBedMinutes - data.awakeDurationMinutes &&
+            data.sleepDurationMinutes <= maxBedMinutes - data.awakeDurationMinutes &&
+            (!('sleepQuality' in data) || data.sleepQuality == null ||
+              (data.sleepQuality is int && data.sleepQuality >= 1 && data.sleepQuality <= 5) ||
+              isNonEmptyString(data.sleepQuality, 40)) &&
+            isOptionalNullableString(data, 'notes', 1000) &&
+            (create ? isServerTimestamp(data.createdAt) : unchanged('createdAt')) &&
+            isServerTimestamp(data.updatedAt);
+        }
+
+        allow read: if isEligibleOwner(uid);
+        allow create: if isEligibleOwner(uid) && validSleepRecord(true);
+        allow update: if isEligibleOwner(uid) && unchanged('recordId') && validSleepRecord(false);
+        allow delete: if isEligibleOwner(uid);
+      }
+
+      // -----------------------------------------------------------------------
+      // Collection 12: users/{uid}/fitness_goals/{goalId}
+      // -----------------------------------------------------------------------
+
+      match /fitness_goals/{goalId} {
+        function validGoalMetricUnit(category, metricType, unit) {
+          return (category == 'workout' && (
+              (metricType == 'workout_count' && unit == 'sessions') ||
+              (metricType == 'workout_duration_minutes' && unit == 'min')
+            )) ||
+            (category == 'nutrition' && (
+              (metricType == 'calories' && unit == 'kcal') ||
+              (metricType in ['protein_g', 'carbohydrates_g', 'fat_g', 'fibre_g'] && unit == 'g')
+            )) ||
+            (category == 'hydration' && metricType == 'water_ml' && unit == 'ml') ||
+            (category == 'sleep' && metricType == 'sleep_minutes' && unit == 'min') ||
+            (category == 'weight' && metricType == 'weight_kg' && unit == 'kg');
+        }
+
+        function validGoalTargets(data) {
+          return (data.comparisonType in ['minimum', 'maximum', 'target'] &&
+              'targetValue' in data && isPositiveNumber(data.targetValue) &&
+              isNullablePositiveNumber(data, 'minimumTarget') &&
+              isNullablePositiveNumber(data, 'maximumTarget')) ||
+            (data.comparisonType == 'range' &&
+              'minimumTarget' in data && isPositiveNumber(data.minimumTarget) &&
+              'maximumTarget' in data && isPositiveNumber(data.maximumTarget) &&
+              data.minimumTarget <= data.maximumTarget &&
+              isNullablePositiveNumber(data, 'targetValue'));
+        }
+
+        function validFitnessGoal(create) {
+          let data = request.resource.data;
+          return hasOnlyAllowedKeys([
+              'goalId', 'goalName', 'category', 'metricType', 'comparisonType',
+              'targetValue', 'minimumTarget', 'maximumTarget', 'startingValue',
+              'unit', 'frequency', 'startDate', 'endDate', 'status',
+              'reminderEnabled', 'createdAt', 'updatedAt'
+            ]) &&
+            hasAllRequiredKeys([
+              'goalId', 'goalName', 'category', 'metricType', 'comparisonType',
+              'unit', 'frequency', 'startDate', 'status', 'reminderEnabled',
+              'createdAt', 'updatedAt'
+            ]) &&
+            data.goalId == goalId &&
+            isNonEmptyString(data.goalName, 120) &&
+            validGoalMetricUnit(data.category, data.metricType, data.unit) &&
+            data.comparisonType in ['minimum', 'maximum', 'range', 'target'] &&
+            validGoalTargets(data) &&
+            isNullablePositiveNumber(data, 'startingValue') &&
+            data.frequency in ['daily', 'weekly', 'long_term'] &&
+            isValidDateString(data.startDate) &&
+            isNullableDateString(data, 'endDate') &&
+            (!('endDate' in data) || data.endDate == null || data.endDate >= data.startDate) &&
+            data.status in ['active', 'paused', 'completed'] &&
+            data.reminderEnabled is bool &&
+            (create ? isServerTimestamp(data.createdAt) : unchanged('createdAt')) &&
+            isServerTimestamp(data.updatedAt);
+        }
+
+        allow read: if isEligibleOwner(uid);
+        allow create: if isEligibleOwner(uid) && validFitnessGoal(true);
+        allow update: if isEligibleOwner(uid) && unchanged('goalId') && validFitnessGoal(false);
+        allow delete: if isEligibleOwner(uid);
+      }
+
+      // -----------------------------------------------------------------------
+      // Collection 13: users/{uid}/goal_history/{historyId}
+      // -----------------------------------------------------------------------
+
+      match /goal_history/{historyId} {
+        function validTargetSnapshot(snap) {
+          return snap is map &&
+            snap.keys().hasOnly([
+              'metricType', 'comparisonType', 'targetValue', 'minimumTarget',
+              'maximumTarget', 'startingValue', 'unit', 'frequency'
+            ]) &&
+            snap.keys().hasAll(['metricType', 'comparisonType', 'unit', 'frequency']) &&
+            isNonEmptyString(snap.metricType, 60) &&
+            snap.comparisonType in ['minimum', 'maximum', 'range', 'target'] &&
+            isNonEmptyString(snap.unit, 20) &&
+            snap.frequency in ['daily', 'weekly', 'long_term'];
+        }
+
+        function validGoalHistory() {
+          let data = request.resource.data;
+          return hasOnlyAllowedKeys([
+              'historyId', 'goalId', 'recordDate', 'targetSnapshot',
+              'actualValue', 'achievementStatus', 'progressPercentage',
+              'calculatedAt'
+            ]) &&
+            hasAllRequiredKeys([
+              'historyId', 'goalId', 'recordDate', 'targetSnapshot',
+              'achievementStatus', 'calculatedAt'
+            ]) &&
+            isNonEmptyString(data.goalId, 120) &&
+            isValidDateString(data.recordDate) &&
+            data.historyId == data.goalId + '_' + data.recordDate &&
+            historyId == data.historyId &&
+            validTargetSnapshot(data.targetSnapshot) &&
+            isNullableNonNegativeNumber(data, 'actualValue') &&
+            data.achievementStatus in ['achieved', 'not_achieved', 'in_progress', 'not_applicable'] &&
+            isNullableNonNegativeNumber(data, 'progressPercentage') &&
+            isServerTimestamp(data.calculatedAt);
+        }
+
+        allow read: if isEligibleOwner(uid);
+        allow create: if isEligibleOwner(uid) && validGoalHistory();
+        allow update: if isEligibleOwner(uid) &&
+          validGoalHistory() &&
+          unchanged('historyId') &&
+          unchanged('goalId') &&
+          unchanged('recordDate') &&
+          unchanged('targetSnapshot');
+        allow delete: if false;
+      }
+
+      // -----------------------------------------------------------------------
+      // Collection 14: users/{uid}/settings/preferences
+      // -----------------------------------------------------------------------
+
+      match /settings/preferences {
+        function validNotificationPreferences(np) {
+          return np is map &&
+            np.keys().hasOnly([
+              'enabled', 'workoutReminders', 'mealReminders',
+              'waterReminders', 'sleepReminders', 'goalReminders',
+              'dailySummaryReminders'
+            ]) &&
+            np.keys().hasAll([
+              'enabled', 'workoutReminders', 'mealReminders',
+              'waterReminders', 'sleepReminders', 'goalReminders',
+              'dailySummaryReminders'
+            ]) &&
+            np.enabled is bool &&
+            np.workoutReminders is bool &&
+            np.mealReminders is bool &&
+            np.waterReminders is bool &&
+            np.sleepReminders is bool &&
+            np.goalReminders is bool &&
+            np.dailySummaryReminders is bool;
+        }
+
+        function validQuietHours(qh) {
+          return qh is map &&
+            qh.keys().hasOnly(['enabled', 'startTime', 'endTime']) &&
+            qh.keys().hasAll(['enabled', 'startTime', 'endTime']) &&
+            qh.enabled is bool &&
+            isValidTimeString(qh.startTime) &&
+            isValidTimeString(qh.endTime);
+        }
+
+        function validSettingsPreferences() {
+          let data = request.resource.data;
+          return hasOnlyAllowedKeys([
+              'themeMode', 'languageCode', 'measurementSystem',
+              'dateFormat', 'timeFormat', 'firstDayOfWeek',
+              'defaultAnalyticsPeriod', 'notificationPreferences',
+              'quietHours', 'notificationPrivacy', 'updatedAt'
+            ]) &&
+            hasAllRequiredKeys([
+              'themeMode', 'languageCode', 'measurementSystem',
+              'dateFormat', 'timeFormat', 'firstDayOfWeek',
+              'defaultAnalyticsPeriod', 'notificationPreferences',
+              'quietHours', 'notificationPrivacy', 'updatedAt'
+            ]) &&
+            data.themeMode in ['light', 'dark'] &&
+            data.languageCode == 'en' &&
+            data.measurementSystem == 'metric' &&
+            data.dateFormat in ['yyyy-MM-dd', 'dd/MM/yyyy'] &&
+            data.timeFormat in ['12h', '24h'] &&
+            data.firstDayOfWeek in ['monday', 'sunday'] &&
+            data.defaultAnalyticsPeriod in ['7d', '30d', '90d'] &&
+            validNotificationPreferences(data.notificationPreferences) &&
+            validQuietHours(data.quietHours) &&
+            data.notificationPrivacy in ['full', 'private'] &&
+            isServerTimestamp(data.updatedAt);
+        }
+
+        allow read: if isEligibleOwner(uid);
+        allow create: if isEligibleOwner(uid) && validSettingsPreferences();
+        allow update: if isEligibleOwner(uid) && validSettingsPreferences();
+        allow delete: if false;
+      }
+    }
+
+    // Deny all other paths by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -65,7 +65,8 @@ works without modifying permanent PATH. No runtime upgrades or app changes.
   [FitPulse overview](https://console.firebase.google.com/project/fitpulse-apiram/overview)
   with the authorised account, confirm the overview loads and check Spark
   under Usage and billing. Keep billing and Analytics disabled.
-- M05.1 was reviewed and approved. See [M05.2 integration](firebase_sdk_integration.md) for the subsequent Android registration and SDK setup. Firestore, location selection, providers and deployments remain deferred.
+- M05.1 was reviewed and approved. See [M05.2 integration](firebase_sdk_integration.md) for the subsequent Android registration and SDK setup.
+- In M05.3, the owner confirmed authenticated Firebase Console access and provisioned the `(default)` Standard Firestore Native database in `asia-south1` (Mumbai) in Production mode (Spark plan, PITR and delete protection disabled). Restrictive [security rules](firestore_security_rules.md) were tested locally and deployed to `fitpulse-apiram`. Remote indexes and authentication providers remain deferred.
 
 ## Region recommendation
 

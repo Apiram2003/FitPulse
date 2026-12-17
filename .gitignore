@@ -51,6 +51,9 @@ app.*.map.json
 .firebase/
 firebase-tools.json
 firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+node_modules/
 .env
 .env.*
 !.env.example

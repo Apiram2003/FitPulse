@@ -74,8 +74,10 @@ Debug builds log only the verified project and app IDs on success.
 Readiness grants no session. Authentication forms remain disconnected.
 No backend feature runs during startup. Future operations must check readiness
 and authorisation independently. SDK startup proves neither remote connectivity
-nor offline persistence. No providers, users, database, rules, region, reads,
-writes or sync were configured or tested.
+nor offline persistence. M05.2 was reviewed and approved; M05.3 subsequently
+provisioned `(default)` Firestore in `asia-south1` and deployed [security rules](firestore_security_rules.md)
+matching the [Firestore data model](../architecture/firestore_data_model.md). Auth providers,
+CRUD repositories and sync remain scheduled for M05.4 and M06.
 
 ## Verification
 

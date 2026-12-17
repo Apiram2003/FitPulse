@@ -14,7 +14,8 @@
 | M04.6 Navigation and routes | Reviewed and approved | Welcome, local guest shell, More, central routing and access policy |
 | M04.7 Authentication UI | Reviewed and approved | Five forms, validators and guarded route integration |
 | M05.1 Firebase environment | Reviewed and approved | FitPulse active on Spark, browser access unverified |
-| M05.2 Android FlutterFire | Implemented, awaiting review | [SDK setup and evidence](firebase_sdk_integration.md), 87 passing tests, debug APK |
+| M05.2 Android FlutterFire | Reviewed and approved | [SDK setup and evidence](firebase_sdk_integration.md), 87 passing tests, debug APK |
+| M05.3 Firestore structure & rules | Implemented, awaiting review | `(default)` DB in `asia-south1`, [data model](../architecture/firestore_data_model.md), [rules](firestore_security_rules.md), 24/24 emulator tests, 87/87 Flutter tests |
 
 ## AI assistance on 17 December 2026
 
@@ -99,3 +100,22 @@ uncommitted changes on `feature/m04-ui-foundation` at `9741719`.
 The milestone commit is `feat: integrate FlutterFire SDK and Firebase initialisation`.
 See `%USERPROFILE%\Documents\FitPulse-evidence\M05.2\git-verification.txt`
 for the local and origin comparison. M05.3 requires separate approval.
+
+## Transition to Google Antigravity (17 December 2026)
+
+Development transitioned from OpenAI Codex to Google Antigravity on
+`feature/m04-ui-foundation` at `583806fdf93ab5addde454aecf4c1a06b8e37c73` after
+Codex usage limits were reached. Antigravity completed a read-only handover and
+baseline recovery check (`flutter analyze --no-pub` clean, 87/87 tests passing
+after freeing `C:` disk space).
+
+For M05.3, the owner provisioned `(default)` Firestore Standard (Native) in
+`asia-south1` via Firebase Console and confirmed Production mode rules and
+M01.10 data contracts. Google Antigravity authored `firestore.rules`,
+`firestore.indexes.json`, local-only `firebase.json` emulator configuration,
+and an isolated 24-block `@firebase/rules-unit-testing` suite under
+`test/security/`. Running the emulator with Android Studio JDK 25 (`D:\Mobile\jbr`)
+passed 24/24 security test blocks on `demo-fitpulse`. Flutter analysis was clean
+and 87/87 Flutter tests passed. `firebase.cmd deploy --only firestore:rules --project fitpulse-apiram`
+released the rules to `fitpulse-apiram`. Evidence is stored outside Git under
+`%USERPROFILE%\Documents\FitPulse-evidence\M05.3\`.

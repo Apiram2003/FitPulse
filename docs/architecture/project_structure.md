@@ -118,6 +118,14 @@ writes separately from confirmed server state.
 See [Android integration](../development/firebase_sdk_integration.md) for
 native files, package versions, startup flow and verification limits.
 
+## Implemented in M05.3
+
+- `firestore.rules` defines deny-by-default rules and field-level contracts for `users/{uid}` and all 13 personal subcollections.
+- `firestore.indexes.json` records planned composite indexes (local only, not deployed in M05.3).
+- `firebase.json` adds Firestore rules/indexes and local-only (`127.0.0.1`) emulator bindings while preserving FlutterFire Android configuration.
+- `test/security/` holds the isolated `@firebase/rules-unit-testing` suite for `demo-fitpulse`.
+- See [Firestore data model](firestore_data_model.md) and [security rules](../development/firestore_security_rules.md).
+
 ## Planned testing
 
 Mirror features and shared code under test/ as coverage grows. Unit-test
