@@ -76,8 +76,10 @@ No backend feature runs during startup. Future operations must check readiness
 and authorisation independently. SDK startup proves neither remote connectivity
 nor offline persistence. M05.2 was reviewed and approved; M05.3 subsequently
 provisioned `(default)` Firestore in `asia-south1` and deployed [security rules](firestore_security_rules.md)
-matching the [Firestore data model](../architecture/firestore_data_model.md). Auth providers,
-CRUD repositories and sync remain scheduled for M05.4 and M06.
+matching the [Firestore data model](../architecture/firestore_data_model.md). M05.4 subsequently
+verified configuration consistency, online/offline emulator startup, and an unauthenticated
+hosted Firestore `permission-denied` response (see [backend connection verification](backend_connection_verification.md)).
+Auth providers, CRUD repositories and sync remain scheduled for M06 and M07.
 
 ## Verification
 

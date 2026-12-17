@@ -15,7 +15,8 @@
 | M04.7 Authentication UI | Reviewed and approved | Five forms, validators and guarded route integration |
 | M05.1 Firebase environment | Reviewed and approved | FitPulse active on Spark, browser access unverified |
 | M05.2 Android FlutterFire | Reviewed and approved | [SDK setup and evidence](firebase_sdk_integration.md), 87 passing tests, debug APK |
-| M05.3 Firestore structure & rules | Implemented, awaiting review | `(default)` DB in `asia-south1`, [data model](../architecture/firestore_data_model.md), [rules](firestore_security_rules.md), 29/29 emulator blocks (186 assertions), 87/87 Flutter tests, rules deployed |
+| M05.3 Firestore structure & rules | Reviewed and approved | `(default)` DB in `asia-south1`, [data model](../architecture/firestore_data_model.md), [rules](firestore_security_rules.md), owner-verified SHA-256 `DAC87B41`, 29/29 blocks (186 assertions) |
+| M05.4 Backend connection & security | Implemented, awaiting review | [Connection verification](backend_connection_verification.md), hosted `permission-denied`, 29/29 emulator blocks, 87/87 Flutter tests, debug APK |
 
 ## AI assistance on 17 December 2026
 
@@ -130,3 +131,13 @@ no-cost plan, zero usage, and prior published rules confirmed), the corrected
 `firestore.rules` (SHA-256 `DAC87B41112B54C787B0D1822A281DFCCE17101A209DB0F3E1F9B21F6FA2C6F0`)
 was deployed via `firebase.cmd deploy --only firestore:rules --project fitpulse-apiram`.
 Post-deployment remote ruleset source comparison remains unverified via CLI.
+
+For M05.4, the owner approved M05.3 after supplying the published Firebase Console
+rules source whose SHA-256 (`DAC87B41112B54C787B0D1822A281DFCCE17101A209DB0F3E1F9B21F6FA2C6F0`)
+matched `firestore.rules`. Antigravity verified configuration consistency across
+`firebase.json`, `google-services.json`, `firebase_options.dart`, Gradle, and
+`pubspec.lock`; re-ran the 29/29 (`186` assertions) emulator security suite,
+`flutter analyze --no-pub`, and `87/87` Flutter tests; verified online/offline
+cold startup on `emulator-5554`; and confirmed an unauthenticated hosted Firestore
+server read against `fitpulse-apiram` returned `permission-denied`. Evidence is
+stored outside Git under `%USERPROFILE%\Documents\FitPulse-evidence\M05.4\`.
