@@ -3,6 +3,8 @@ abstract final class AppRoutes {
   static const welcome = '/';
   static const main = '/main';
   static const appearance = '/appearance';
+  static const exerciseLibrary = '/exercise-library';
+  static const foodLibrary = '/food-library';
 
   // Presentation only. Verification and profile setup are guarded.
   static const login = '/login';

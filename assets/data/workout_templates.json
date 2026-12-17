@@ -1,0 +1,159 @@
+{
+  "version": "1.0",
+  "templates": [
+    {
+      "templateId": "tpl_beginner_home_full_body",
+      "workoutName": "Beginner Home Full-Body",
+      "location": "home",
+      "difficulty": "beginner",
+      "estimatedDurationMinutes": 30,
+      "focus": "full_body",
+      "notes": "No-equipment full-body circuit for building foundational movement patterns.",
+      "exercises": [
+        {"exerciseId": "ex_bodyweight_squat", "name": "Bodyweight Squat", "trackingType": "bodyweight", "targetSets": 3, "targetReps": 12, "restSeconds": 60},
+        {"exerciseId": "ex_incline_push_up", "name": "Incline Push-Up", "trackingType": "bodyweight", "targetSets": 3, "targetReps": 10, "restSeconds": 60},
+        {"exerciseId": "ex_glute_bridge", "name": "Glute Bridge", "trackingType": "bodyweight", "targetSets": 3, "targetReps": 12, "restSeconds": 60},
+        {"exerciseId": "ex_dead_bug", "name": "Dead Bug", "trackingType": "bodyweight", "targetSets": 3, "targetReps": 10, "restSeconds": 45},
+        {"exerciseId": "ex_plank", "name": "Forearm Plank", "trackingType": "time_based", "targetSets": 3, "targetDurationSeconds": 30, "restSeconds": 45}
+      ]
+    },
+    {
+      "templateId": "tpl_intermediate_home_full_body",
+      "workoutName": "Intermediate Home Strength",
+      "location": "home",
+      "difficulty": "intermediate",
+      "estimatedDurationMinutes": 40,
+      "focus": "full_body",
+      "notes": "Bodyweight and dumbbell full-body session for home training.",
+      "exercises": [
+        {"exerciseId": "ex_goblet_squat", "name": "Goblet Squat", "trackingType": "strength", "targetSets": 4, "targetReps": 10, "targetWeightKg": 16, "restSeconds": 75},
+        {"exerciseId": "ex_push_up", "name": "Push-Up", "trackingType": "bodyweight", "targetSets": 4, "targetReps": 15, "restSeconds": 60},
+        {"exerciseId": "ex_one_arm_dumbbell_row", "name": "One-Arm Dumbbell Row", "trackingType": "strength", "targetSets": 3, "targetReps": 12, "targetWeightKg": 14, "restSeconds": 60},
+        {"exerciseId": "ex_walking_lunge", "name": "Walking Lunge", "trackingType": "bodyweight", "targetSets": 3, "targetReps": 12, "restSeconds": 60},
+        {"exerciseId": "ex_mountain_climbers", "name": "Mountain Climbers", "trackingType": "time_based", "targetSets": 3, "targetDurationSeconds": 40, "restSeconds": 45}
+      ]
+    },
+    {
+      "templateId": "tpl_gym_beginner_strength",
+      "workoutName": "Gym Beginner Strength",
+      "location": "gym",
+      "difficulty": "beginner",
+      "estimatedDurationMinutes": 45,
+      "focus": "strength",
+      "notes": "Balanced machine and free-weight introduction for gym beginners.",
+      "exercises": [
+        {"exerciseId": "ex_leg_press", "name": "Leg Press", "trackingType": "strength", "targetSets": 3, "targetReps": 10, "targetWeightKg": 60, "restSeconds": 90},
+        {"exerciseId": "ex_lat_pulldown", "name": "Lat Pulldown", "trackingType": "strength", "targetSets": 3, "targetReps": 10, "targetWeightKg": 35, "restSeconds": 75},
+        {"exerciseId": "ex_dumbbell_shoulder_press", "name": "Dumbbell Shoulder Press", "trackingType": "strength", "targetSets": 3, "targetReps": 10, "targetWeightKg": 10, "restSeconds": 75},
+        {"exerciseId": "ex_seated_cable_row", "name": "Seated Cable Row", "trackingType": "strength", "targetSets": 3, "targetReps": 12, "targetWeightKg": 30, "restSeconds": 75},
+        {"exerciseId": "ex_plank", "name": "Forearm Plank", "trackingType": "time_based", "targetSets": 3, "targetDurationSeconds": 35, "restSeconds": 45}
+      ]
+    },
+    {
+      "templateId": "tpl_gym_upper_strength",
+      "workoutName": "Gym Upper-Body Strength",
+      "location": "gym",
+      "difficulty": "intermediate",
+      "estimatedDurationMinutes": 50,
+      "focus": "strength",
+      "notes": "Compound upper-body push and pull session.",
+      "exercises": [
+        {"exerciseId": "ex_barbell_bench_press", "name": "Barbell Bench Press", "trackingType": "strength", "targetSets": 4, "targetReps": 8, "targetWeightKg": 50, "restSeconds": 90},
+        {"exerciseId": "ex_barbell_bent_over_row", "name": "Barbell Bent-Over Row", "trackingType": "strength", "targetSets": 4, "targetReps": 8, "targetWeightKg": 45, "restSeconds": 90},
+        {"exerciseId": "ex_overhead_barbell_press", "name": "Overhead Barbell Press", "trackingType": "strength", "targetSets": 3, "targetReps": 8, "targetWeightKg": 30, "restSeconds": 90},
+        {"exerciseId": "ex_face_pull", "name": "Cable Face Pull", "trackingType": "strength", "targetSets": 3, "targetReps": 15, "targetWeightKg": 15, "restSeconds": 60},
+        {"exerciseId": "ex_dumbbell_bicep_curl", "name": "Dumbbell Bicep Curl", "trackingType": "strength", "targetSets": 3, "targetReps": 12, "targetWeightKg": 10, "restSeconds": 60},
+        {"exerciseId": "ex_tricep_rope_pushdown", "name": "Tricep Rope Pushdown", "trackingType": "strength", "targetSets": 3, "targetReps": 12, "targetWeightKg": 18, "restSeconds": 60}
+      ]
+    },
+    {
+      "templateId": "tpl_gym_lower_strength",
+      "workoutName": "Gym Lower-Body Strength",
+      "location": "gym",
+      "difficulty": "intermediate",
+      "estimatedDurationMinutes": 45,
+      "focus": "strength",
+      "notes": "Squat and hip-hinge strength progression for legs and posterior chain.",
+      "exercises": [
+        {"exerciseId": "ex_barbell_back_squat", "name": "Barbell Back Squat", "trackingType": "strength", "targetSets": 4, "targetReps": 6, "targetWeightKg": 60, "restSeconds": 120},
+        {"exerciseId": "ex_romanian_deadlift", "name": "Romanian Deadlift", "trackingType": "strength", "targetSets": 3, "targetReps": 8, "targetWeightKg": 55, "restSeconds": 90},
+        {"exerciseId": "ex_walking_lunge", "name": "Walking Lunge", "trackingType": "bodyweight", "targetSets": 3, "targetReps": 12, "restSeconds": 60},
+        {"exerciseId": "ex_calf_raise", "name": "Standing Calf Raise", "trackingType": "bodyweight", "targetSets": 3, "targetReps": 15, "restSeconds": 45},
+        {"exerciseId": "ex_wall_sit", "name": "Wall Sit", "trackingType": "time_based", "targetSets": 2, "targetDurationSeconds": 45, "restSeconds": 60}
+      ]
+    },
+    {
+      "templateId": "tpl_outdoor_cardio_endurance",
+      "workoutName": "Outdoor Cardio Endurance",
+      "location": "outdoors",
+      "difficulty": "beginner",
+      "estimatedDurationMinutes": 35,
+      "focus": "cardio",
+      "notes": "Accessible outdoor aerobic session with warm-up and cool-down.",
+      "exercises": [
+        {"exerciseId": "ex_jumping_jacks", "name": "Jumping Jacks", "trackingType": "time_based", "targetSets": 2, "targetDurationSeconds": 45, "restSeconds": 30},
+        {"exerciseId": "ex_brisk_walking", "name": "Brisk Walking", "trackingType": "cardio", "targetDurationSeconds": 1200, "targetDistanceMeters": 2000},
+        {"exerciseId": "ex_outdoor_running", "name": "Outdoor Running", "trackingType": "cardio", "targetDurationSeconds": 600, "targetDistanceMeters": 1200}
+      ]
+    },
+    {
+      "templateId": "tpl_gym_cardio_mix",
+      "workoutName": "Gym Cardio Conditioning",
+      "location": "gym",
+      "difficulty": "intermediate",
+      "estimatedDurationMinutes": 35,
+      "focus": "cardio",
+      "notes": "Low-impact indoor cardio pairing rowing, cycling, and treadmill work.",
+      "exercises": [
+        {"exerciseId": "ex_rowing_machine", "name": "Rowing Machine", "trackingType": "cardio", "targetDurationSeconds": 600, "targetDistanceMeters": 2000},
+        {"exerciseId": "ex_stationary_cycling", "name": "Stationary Cycling", "trackingType": "cardio", "targetDurationSeconds": 600, "targetDistanceMeters": 4000},
+        {"exerciseId": "ex_treadmill_jog", "name": "Treadmill Jog", "trackingType": "cardio", "targetDurationSeconds": 600, "targetDistanceMeters": 1500}
+      ]
+    },
+    {
+      "templateId": "tpl_home_core_mobility",
+      "workoutName": "Home Core Stability",
+      "location": "home",
+      "difficulty": "beginner",
+      "estimatedDurationMinutes": 20,
+      "focus": "core",
+      "notes": "Short core-focused session suitable on active recovery days.",
+      "exercises": [
+        {"exerciseId": "ex_dead_bug", "name": "Dead Bug", "trackingType": "bodyweight", "targetSets": 3, "targetReps": 10, "restSeconds": 45},
+        {"exerciseId": "ex_plank", "name": "Forearm Plank", "trackingType": "time_based", "targetSets": 3, "targetDurationSeconds": 35, "restSeconds": 45},
+        {"exerciseId": "ex_side_plank", "name": "Side Plank", "trackingType": "time_based", "targetSets": 2, "targetDurationSeconds": 30, "restSeconds": 30},
+        {"exerciseId": "ex_bicycle_crunch", "name": "Bicycle Crunch", "trackingType": "bodyweight", "targetSets": 3, "targetReps": 16, "restSeconds": 45}
+      ]
+    },
+    {
+      "templateId": "tpl_home_hiit_conditioning",
+      "workoutName": "Home Conditioning Circuit",
+      "location": "home",
+      "difficulty": "intermediate",
+      "estimatedDurationMinutes": 25,
+      "focus": "cardio",
+      "notes": "Time-based conditioning circuit combining bodyweight and jump rope.",
+      "exercises": [
+        {"exerciseId": "ex_jumping_jacks", "name": "Jumping Jacks", "trackingType": "time_based", "targetSets": 3, "targetDurationSeconds": 45, "restSeconds": 30},
+        {"exerciseId": "ex_jump_rope", "name": "Jump Rope", "trackingType": "cardio", "targetDurationSeconds": 300, "targetDistanceMeters": 0},
+        {"exerciseId": "ex_mountain_climbers", "name": "Mountain Climbers", "trackingType": "time_based", "targetSets": 3, "targetDurationSeconds": 35, "restSeconds": 35},
+        {"exerciseId": "ex_burpee", "name": "Burpee", "trackingType": "bodyweight", "targetSets": 3, "targetReps": 10, "restSeconds": 60}
+      ]
+    },
+    {
+      "templateId": "tpl_push_pull_kettlebell",
+      "workoutName": "Full-Body Kettlebell & Pull",
+      "location": "no_preference",
+      "difficulty": "intermediate",
+      "estimatedDurationMinutes": 35,
+      "focus": "full_body",
+      "notes": "Minimal-equipment full-body strength and conditioning template.",
+      "exercises": [
+        {"exerciseId": "ex_kettlebell_swing", "name": "Kettlebell Swing", "trackingType": "strength", "targetSets": 4, "targetReps": 15, "targetWeightKg": 16, "restSeconds": 60},
+        {"exerciseId": "ex_push_up", "name": "Push-Up", "trackingType": "bodyweight", "targetSets": 3, "targetReps": 15, "restSeconds": 60},
+        {"exerciseId": "ex_inverted_row", "name": "Inverted Row", "trackingType": "bodyweight", "targetSets": 3, "targetReps": 10, "restSeconds": 75},
+        {"exerciseId": "ex_hollow_hold", "name": "Hollow Body Hold", "trackingType": "time_based", "targetSets": 3, "targetDurationSeconds": 25, "restSeconds": 45}
+      ]
+    }
+  ]
+}

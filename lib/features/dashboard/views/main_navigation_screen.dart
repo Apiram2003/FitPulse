@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_dimensions.dart';
+import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/route_guard.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../auth/viewmodels/auth_session_controller.dart';
 import '../../settings/views/more_screen.dart';
@@ -34,17 +37,42 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   ];
   int index = 0;
   late final pages = <Widget>[
-    for (final tab in tabs.take(4))
-      Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppDimensions.screenPadding),
-          child: EmptyStateWidget(
-            icon: tab.$2,
-            title: tab.$4,
-            description: 'This section is still in development.',
-          ),
+    Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppDimensions.screenPadding),
+        child: EmptyStateWidget(
+          icon: tabs[0].$2,
+          title: tabs[0].$4,
+          description: 'This section is still in development.',
         ),
       ),
+    ),
+    _LibraryHubTab(
+      title: 'Exercise Library',
+      description: 'Browse 44 bundled exercises offline by muscle group, tracking type, and equipment.',
+      buttonLabel: 'Open Exercise Library',
+      routeName: AppRoutes.exerciseLibrary,
+      emptyIcon: tabs[1].$2,
+      emptyTitle: tabs[1].$4,
+    ),
+    _LibraryHubTab(
+      title: 'Food Library',
+      description: 'Browse 54 Sri Lankan and international foods offline with gram-based nutrition calculation.',
+      buttonLabel: 'Open Food Library',
+      routeName: AppRoutes.foodLibrary,
+      emptyIcon: tabs[2].$2,
+      emptyTitle: tabs[2].$4,
+    ),
+    Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppDimensions.screenPadding),
+        child: EmptyStateWidget(
+          icon: tabs[3].$2,
+          title: tabs[3].$4,
+          description: 'This section is still in development.',
+        ),
+      ),
+    ),
     MoreScreen(access: widget.access, onExit: widget.onExit),
   ];
   void select(int next) {
@@ -117,6 +145,63 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _LibraryHubTab extends StatelessWidget {
+  const _LibraryHubTab({
+    required this.title,
+    required this.description,
+    required this.buttonLabel,
+    required this.routeName,
+    required this.emptyIcon,
+    required this.emptyTitle,
+  });
+
+  final String title;
+  final String description;
+  final String buttonLabel;
+  final String routeName;
+  final IconData emptyIcon;
+  final String emptyTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(AppDimensions.screenPadding),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(title, style: theme.textTheme.titleLarge),
+                const SizedBox(height: AppDimensions.space8),
+                Text(
+                  description,
+                  style: theme.textTheme.bodyMedium!.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppDimensions.space12),
+                AppButton(
+                  label: buttonLabel,
+                  onPressed: () => Navigator.of(context).pushNamed(routeName),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppDimensions.sectionGap),
+          EmptyStateWidget(
+            icon: emptyIcon,
+            title: emptyTitle,
+            description: 'This section is still in development.',
+          ),
+        ],
       ),
     );
   }

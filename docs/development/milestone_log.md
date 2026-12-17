@@ -218,3 +218,23 @@ stored under `%USERPROFILE%\Documents\FitPulse-evidence\M06.5\`.
 AI contribution: Google Antigravity assisted with defect diagnosis, regression
 tests, `tool/android_auth_e2e.ps1` automation, emulator verification, and
 documentation updates, all reviewed against actual tool outputs.
+
+For M07.1 (**Complete**), following owner approval of M06 closure, Google
+Antigravity established the reusable core data foundation (`FitPulseDateTime`,
+`ValueValidators`, `DocumentSyncMetadata`, `RepositoryFailure`,
+`RepositoryErrorMapper`, `FirestoreUserScope`, `SubscriptionBag`), created
+bundled JSON libraries (`exercise_library.json` with 44 exercises,
+`food_library.json` with 54 Sri Lankan & international foods with transparent
+USDA / composite-estimate sources and nullable fibre, `workout_templates.json`
+with 10 validated templates, and `guest_demo_data.json`), implemented typed
+models, repositories, ViewModels, and offline-capable `ExerciseLibraryScreen`
+and `FoodLibraryScreen` connected via Workout and Nutrition navigation,
+verified **0** analysis issues, **139/139** Flutter tests, **29/29** Firestore
+security blocks (**186** assertions), **2/2** Auth+Firestore emulator tests,
+and offline Android UI verification on `emulator-5554` (Wi-Fi/data disabled,
+Light & Dark themes), and documented the work in
+`docs/development/core_data_and_libraries.md`. Evidence is stored under
+`%USERPROFILE%\Documents\FitPulse-evidence\M07.1\`.
+AI contribution: Google Antigravity authored the data utilities, bundled JSON
+datasets, library UI/tests, and documentation, verified via automated tests
+and Android emulator execution.

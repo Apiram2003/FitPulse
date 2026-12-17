@@ -75,6 +75,10 @@ flutter:
   # https://flutter.dev/to/asset-from-package
   assets:
     - assets/fonts/OFL.txt
+    - assets/data/exercise_library.json
+    - assets/data/food_library.json
+    - assets/data/workout_templates.json
+    - assets/data/guest_demo_data.json
   fonts:
     - family: Inter
       fonts:

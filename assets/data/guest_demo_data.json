@@ -1,0 +1,49 @@
+{
+  "version": "1.0",
+  "isDemoData": true,
+  "label": "Sample Guest Data (Fictional)",
+  "disclaimer": "Fictional sample records stored locally for read-only Guest Mode preview. Sign in to track personal data.",
+  "summary": {
+    "sampleUserName": "Guest Preview",
+    "weeklyWorkoutsCompleted": 3,
+    "weeklyWorkoutTarget": 4,
+    "dailyCaloriesKcal": 1840,
+    "dailyCalorieTargetKcal": 2100,
+    "dailyWaterMl": 1750,
+    "dailyWaterTargetMl": 2500,
+    "lastSleepMinutes": 450,
+    "sleepTargetMinutes": 480,
+    "latestWeightKg": 71.4,
+    "sampleHeightCm": 174
+  },
+  "sampleWorkouts": [
+    {
+      "workoutName": "Beginner Home Full-Body",
+      "templateId": "tpl_beginner_home_full_body",
+      "durationMinutes": 32,
+      "status": "completed"
+    },
+    {
+      "workoutName": "Outdoor Cardio Endurance",
+      "templateId": "tpl_outdoor_cardio_endurance",
+      "durationMinutes": 35,
+      "status": "completed"
+    }
+  ],
+  "sampleMeals": [
+    {
+      "mealCategory": "breakfast",
+      "foodId": "food_sl_string_hoppers_white",
+      "foodName": "String Hoppers (Idiyappam, White Rice Flour)",
+      "grams": 200,
+      "caloriesKcal": 256
+    },
+    {
+      "mealCategory": "lunch",
+      "foodId": "food_sl_rice_and_curry_veg",
+      "foodName": "Vegetarian Rice & Curry Plate",
+      "grams": 400,
+      "caloriesKcal": 540
+    }
+  ]
+}

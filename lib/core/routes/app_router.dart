@@ -10,7 +10,9 @@ import '../../features/auth/views/email_verification_screen.dart';
 import '../../features/dashboard/views/main_navigation_screen.dart';
 import '../../features/legal/data/legal_documents.dart';
 import '../../features/legal/views/legal_document_screen.dart';
+import '../../features/nutrition/views/food_library_screen.dart';
 import '../../features/settings/views/appearance_screen.dart';
+import '../../features/workout/views/exercise_library_screen.dart';
 import '../constants/app_dimensions.dart';
 import '../widgets/empty_state_widget.dart';
 import 'app_routes.dart';
@@ -49,6 +51,8 @@ class AppRouter {
     final known =
         name == AppRoutes.welcome ||
         name == AppRoutes.main ||
+        name == AppRoutes.exerciseLibrary ||
+        name == AppRoutes.foodLibrary ||
         name == AppRoutes.appearance ||
         AppRoutes.legal.contains(name) ||
         AppRoutes.auth.contains(name) ||
@@ -93,9 +97,8 @@ class AppRouter {
               if (session != null && access != AccessState.guest) {
                 await session!.signOut();
                 if (!context.mounted) return;
-                Navigator.of(
-                  context,
-                ).pushNamedAndRemoveUntil(AppRoutes.welcome, (_) => false);
+                Navigator.of(context)
+                    .pushNamedAndRemoveUntil(AppRoutes.welcome, (_) => false);
               } else {
                 _changeGuest(context, false);
               }
@@ -103,6 +106,10 @@ class AppRouter {
           );
         case AppRoutes.appearance:
           return const AppearanceScreen();
+        case AppRoutes.exerciseLibrary:
+          return const ExerciseLibraryScreen();
+        case AppRoutes.foodLibrary:
+          return const FoodLibraryScreen();
         case AppRoutes.termsOfService:
           return const LegalDocumentScreen(
             document: LegalDocuments.termsOfService,
