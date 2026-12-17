@@ -35,7 +35,9 @@ flowchart TD
   the shell or returns to the existing guest session.
 - AUTH04 Registration requires nonblank full name, email, eight or more
   password code points, exact confirmation and checkbox acceptance.
-  Terms and privacy content are pending approval. No consent is recorded.
+  Terms of Service and Privacy Policy (`v1.0`) are bundled offline in
+  `lib/features/legal/` and linked from Registration and Guest `More`,
+  while live consent persistence remains pending M06.2.
   Back returns to the initiating page.
 - AUTH05 Profile Setup derives age from the calendar date picked by the user.
   The eighteenth birthday qualifies. A leap-day birthday advances on March 1

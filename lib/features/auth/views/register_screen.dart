@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_dimensions.dart';
+import '../../../core/routes/app_routes.dart';
 import '../../../core/utils/form_validators.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_text_field.dart';
@@ -66,8 +67,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
               onChanged: field.didChange,
               title: const Text('I accept the Terms and Privacy Policy'),
               subtitle: const Text(
-                'Policies pending approval. This form does not record consent.',
+                'Accept Terms of Service and acknowledge Privacy Policy (v1.0). Registration is not connected yet.',
               ),
+            ),
+            Wrap(
+              spacing: AppDimensions.space8,
+              children: [
+                AppButton(
+                  label: 'Terms of Service',
+                  variant: AppButtonVariant.text,
+                  onPressed: () =>
+                      Navigator.pushNamed(context, AppRoutes.termsOfService),
+                ),
+                AppButton(
+                  label: 'Privacy Policy',
+                  variant: AppButtonVariant.text,
+                  onPressed: () =>
+                      Navigator.pushNamed(context, AppRoutes.privacyPolicy),
+                ),
+              ],
             ),
             if (field.hasError)
               Padding(

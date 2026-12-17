@@ -20,6 +20,9 @@ abstract final class AppRoutes {
   // Reserved destinations.
   static const help = '/help';
   static const about = '/about';
+  static const termsOfService = '/terms-of-service';
+  static const privacyPolicy = '/privacy-policy';
+  static const legal = {termsOfService, privacyPolicy};
   static const personal = {
     '/profile': 'Profile',
     '/goals': 'Fitness Goals',

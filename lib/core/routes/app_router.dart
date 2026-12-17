@@ -7,6 +7,8 @@ import '../../features/auth/views/forgot_password_screen.dart';
 import '../../features/auth/views/profile_setup_screen.dart';
 import '../../features/auth/views/email_verification_screen.dart';
 import '../../features/dashboard/views/main_navigation_screen.dart';
+import '../../features/legal/data/legal_documents.dart';
+import '../../features/legal/views/legal_document_screen.dart';
 import '../../features/settings/views/appearance_screen.dart';
 import '../constants/app_dimensions.dart';
 import '../widgets/empty_state_widget.dart';
@@ -32,6 +34,7 @@ class AppRouter {
         name == AppRoutes.welcome ||
         name == AppRoutes.main ||
         name == AppRoutes.appearance ||
+        AppRoutes.legal.contains(name) ||
         AppRoutes.auth.contains(name) ||
         AppRoutes.unavailable.containsKey(name);
     final access = _state;
@@ -74,6 +77,14 @@ class AppRouter {
           );
         case AppRoutes.appearance:
           return const AppearanceScreen();
+        case AppRoutes.termsOfService:
+          return const LegalDocumentScreen(
+            document: LegalDocuments.termsOfService,
+          );
+        case AppRoutes.privacyPolicy:
+          return const LegalDocumentScreen(
+            document: LegalDocuments.privacyPolicy,
+          );
         default:
           return _Notice(
             AppRoutes.unavailable[name]!,

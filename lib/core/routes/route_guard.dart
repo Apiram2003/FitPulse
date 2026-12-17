@@ -19,6 +19,8 @@ abstract final class RouteGuard {
       case AppRoutes.forgotPassword:
       case AppRoutes.help:
       case AppRoutes.about:
+      case AppRoutes.termsOfService:
+      case AppRoutes.privacyPolicy:
         return true;
       case AppRoutes.main:
         return state == AccessState.guest || state == AccessState.eligible;

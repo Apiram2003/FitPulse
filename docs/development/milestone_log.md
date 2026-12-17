@@ -16,7 +16,8 @@
 | M05.1 Firebase environment | Reviewed and approved | FitPulse active on Spark, browser access unverified |
 | M05.2 Android FlutterFire | Reviewed and approved | [SDK setup and evidence](firebase_sdk_integration.md), 87 passing tests, debug APK |
 | M05.3 Firestore structure & rules | Reviewed and approved | `(default)` DB in `asia-south1`, [data model](../architecture/firestore_data_model.md), [rules](firestore_security_rules.md), owner-verified SHA-256 `DAC87B41`, 29/29 blocks (186 assertions) |
-| M05.4 Backend connection & security | Implemented, awaiting review | [Connection verification](backend_connection_verification.md), hosted `permission-denied`, 29/29 emulator blocks, 87/87 Flutter tests, debug APK |
+| M05.4 Backend connection & security | Reviewed and approved | [Connection verification](backend_connection_verification.md), hosted `permission-denied`, 29/29 emulator blocks, 87/87 Flutter tests, debug APK |
+| M06.1 Auth config, legal & architecture | Implemented, awaiting review | Offline Terms & Privacy (`v1.0`), [auth architecture](../architecture/authentication_architecture.md), [config](authentication_configuration.md), 91/91 Flutter tests, 29/29 emulator blocks |
 
 ## AI assistance on 17 December 2026
 
@@ -141,3 +142,14 @@ matched `firestore.rules`. Antigravity verified configuration consistency across
 cold startup on `emulator-5554`; and confirmed an unauthenticated hosted Firestore
 server read against `fitpulse-apiram` returned `permission-denied`. Evidence is
 stored outside Git under `%USERPROFILE%\Documents\FitPulse-evidence\M05.4\`.
+
+For M06.1, following owner approval of M05.4 and owner-supplied Console
+configuration (Email/Password enabled, `FitPulse` sender templates, zero users),
+Google Antigravity implemented offline-accessible `Terms of Service` and
+`Privacy Policy` (`v1.0`) in `lib/features/legal/`, registered public routes
+(`/terms-of-service`, `/privacy-policy`), connected links from Registration and
+Guest `More`, and documented `docs/legal/`, `authentication_architecture.md`,
+and `authentication_configuration.md`. `flutter analyze --no-pub` was clean,
+91/91 Flutter tests passed (including 4 new legal widget tests), 29/29 Firestore
+emulator security blocks passed, and the debug APK was verified on `emulator-5554`.
+Evidence is stored under `%USERPROFILE%\Documents\FitPulse-evidence\M06.1\`.

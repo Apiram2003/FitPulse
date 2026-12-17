@@ -29,6 +29,8 @@ class MoreScreen extends StatelessWidget {
     final items = {
       ...AppRoutes.personal,
       AppRoutes.appearance: 'Appearance',
+      AppRoutes.termsOfService: 'Terms of Service',
+      AppRoutes.privacyPolicy: 'Privacy Policy',
       AppRoutes.help: 'Help and Support',
       AppRoutes.about: 'About FitPulse',
     };
@@ -50,7 +52,8 @@ class MoreScreen extends StatelessWidget {
                           item.value,
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
-                        if (item.key != AppRoutes.appearance)
+                        if (item.key != AppRoutes.appearance &&
+                            !AppRoutes.legal.contains(item.key))
                           Text(
                             'In development',
                             style: Theme.of(context).textTheme.bodySmall,

@@ -1,0 +1,27 @@
+# FitPulse Authentication Architecture · M06.1
+
+## MVVM + Repository Responsibilities (M06.2–M06.5)
+
+- **Firebase Authentication Data Source:** Wraps `FirebaseAuth` SDK calls (`createUserWithEmailAndPassword`, `signInWithEmailAndPassword`, `sendEmailVerification`, `reload`, `getIdToken(true)`, `sendPasswordResetEmail`, `signOut`, `authStateChanges`). Never logs tokens or passwords.
+- **Authentication Repository:** Coordinates Auth data source + profile status check (`users/{uid}`), maps Firebase exceptions to safe user-facing messages (preventing account enumeration on login/reset), and exposes typed auth results.
+- **Profile Onboarding Repository:** Creates/resumes `users/{uid}` (only after `email_verified == true`) and executes the atomic `WriteBatch` committing `users/{uid}` (`profileCompleted: true`, `termsVersion: '1.0'`, server `termsAcceptedAt`) and initial `weight_records/{recordId}`.
+- **Session State Management (`ChangeNotifier`):** Holds the authoritative `AuthSessionState`, prevents duplicate submissions, handles expired/invalid sessions safely, and clears user-scoped state on sign-out.
+- **Authentication ViewModels:** Validate inputs via `FormValidators`, invoke repository actions, expose loading/error/success states, and never persist plaintext passwords.
+- **Route Guards & UI:** `AppRouter` derives `AccessState` from `AuthSessionState` and enforces `RouteGuard.allows(route, state)` (client-side UX control; Firestore Security Rules remain authoritative).
+
+## Authentication States
+
+1. `initialising` — Restoring session / checking Firebase readiness.
+2. `unauthenticated` — Visitor on Welcome/Login/Register/Forgot Password/Legal.
+3. `guest` — Local Guest Mode (no Firebase Anonymous Auth, no Firestore reads/writes).
+4. `authenticatedUnverified` — Signed in with Firebase Auth, `email_verified == false` -> routed to `/verify-email`.
+5. `verifiedIncompleteProfile` — `email_verified == true`, `users/{uid}` missing or `profileCompleted != true` -> routed to `/profile-setup`.
+6. `verifiedCompletedProfile` — `email_verified == true && profileCompleted == true` -> eligible for `/main` and personal features.
+7. `recoverableError` — Auth/network/profile fetch failure; never treated as authenticated.
+
+## Security Contracts
+
+- **Registration:** Minimum 8 characters in app validation (`FormValidators.registrationPassword`); Firebase server-side password policy must be reviewed separately (not claimed configured).
+- **Verification & Token Refresh:** After email verification, call `user.reload()` and `user.getIdToken(true)` so `request.auth.token.email_verified == true` propagates to Firestore Rules.
+- **No Early Personal Writes:** No personal Firestore documents may be created before `email_verified == true`.
+- **Offline Limitations:** Account creation, sign-in, email verification, and password reset require network connectivity; existing session restoration may rely on cached Auth state until token refresh.
