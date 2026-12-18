@@ -170,8 +170,7 @@ class AuthSessionController extends ChangeNotifier {
         try {
           refreshed = await _repository.reloadAndRefreshIfVerified();
         } on AuthFailure catch (e) {
-          if ((e.code == AuthExceptionCode.networkRequestFailed ||
-                  e.code == AuthExceptionCode.unknown) &&
+          if (e.code == AuthExceptionCode.networkRequestFailed &&
               current.emailVerified) {
             refreshed = current;
           } else {

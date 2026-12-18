@@ -293,7 +293,12 @@ class _FitPulseAppState extends State<FitPulseApp> {
       await _notificationsVm.bindSession(uid: null, isGuest: guest);
       _syncVm.bindSession(uid: null, isGuest: guest);
 
-      _pendingCacheIsolation = _syncCoordinator.clearAccountCacheSafely();
+      final cacheFuture = _syncCoordinator.clearAccountCacheSafely();
+      _pendingCacheIsolation = cacheFuture.then((status) {
+        if (status == CacheIsolationStatus.failed) {
+          throw StateError('Failed to isolate local account cache safely.');
+        }
+      });
       await _pendingCacheIsolation;
       _pendingCacheIsolation = null;
     } else if (_pendingCacheIsolation != null) {

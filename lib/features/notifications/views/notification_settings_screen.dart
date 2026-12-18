@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -549,11 +550,12 @@ class _NotificationSettingsScreenState
                         spacing: AppDimensions.space8,
                         runSpacing: AppDimensions.space8,
                         children: [
-                          AppButton(
-                            label: 'Send Test Notification (5s)',
-                            icon: Icons.notifications_active_outlined,
-                            onPressed: notifVm.scheduleTestNotification,
-                          ),
+                          if (kDebugMode)
+                            AppButton(
+                              label: 'Send Test Notification (5s)',
+                              icon: Icons.notifications_active_outlined,
+                              onPressed: notifVm.scheduleTestNotification,
+                            ),
                           AppButton(
                             label: 'Cancel All Pending',
                             icon: Icons.notifications_off_outlined,

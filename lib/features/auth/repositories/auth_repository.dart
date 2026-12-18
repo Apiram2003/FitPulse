@@ -1,4 +1,9 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/services.dart';
 
 import '../models/auth_models.dart';
 
@@ -71,7 +76,39 @@ class FirebaseAuthRepository implements AuthRepository {
       );
     } on FirebaseAuthException catch (e) {
       throw AuthErrorMapper.fromFirebaseCode(e.code);
-    } catch (_) {
+    } on SocketException {
+      throw const AuthFailure(
+        AuthExceptionCode.networkRequestFailed,
+        'Network unavailable. Check your connection and try again.',
+      );
+    } on TimeoutException {
+      throw const AuthFailure(
+        AuthExceptionCode.networkRequestFailed,
+        'Network unavailable. Check your connection and try again.',
+      );
+    } on PlatformException catch (e) {
+      final msg = '${e.code} ${e.message ?? ''}'.toLowerCase();
+      if (msg.contains('network') ||
+          msg.contains('timeout') ||
+          msg.contains('unavailable') ||
+          msg.contains('unreachable')) {
+        throw const AuthFailure(
+          AuthExceptionCode.networkRequestFailed,
+          'Network unavailable. Check your connection and try again.',
+        );
+      }
+      throw const AuthFailure(
+        AuthExceptionCode.unknown,
+        'Unable to complete this request. Please try again.',
+      );
+    } catch (e) {
+      final msg = e.toString().toLowerCase();
+      if (msg.contains('network') || msg.contains('socket')) {
+        throw const AuthFailure(
+          AuthExceptionCode.networkRequestFailed,
+          'Network unavailable. Check your connection and try again.',
+        );
+      }
       throw const AuthFailure(
         AuthExceptionCode.unknown,
         'Unable to create account right now. Please try again.',
@@ -144,7 +181,39 @@ class FirebaseAuthRepository implements AuthRepository {
       rethrow;
     } on FirebaseAuthException catch (e) {
       throw AuthErrorMapper.fromFirebaseCode(e.code);
-    } catch (_) {
+    } on SocketException {
+      throw const AuthFailure(
+        AuthExceptionCode.networkRequestFailed,
+        'Network unavailable. Check your connection and try again.',
+      );
+    } on TimeoutException {
+      throw const AuthFailure(
+        AuthExceptionCode.networkRequestFailed,
+        'Network unavailable. Check your connection and try again.',
+      );
+    } on PlatformException catch (e) {
+      final msg = '${e.code} ${e.message ?? ''}'.toLowerCase();
+      if (msg.contains('network') ||
+          msg.contains('timeout') ||
+          msg.contains('unavailable') ||
+          msg.contains('unreachable')) {
+        throw const AuthFailure(
+          AuthExceptionCode.networkRequestFailed,
+          'Network unavailable. Check your connection and try again.',
+        );
+      }
+      throw const AuthFailure(
+        AuthExceptionCode.unknown,
+        'Unable to complete this request. Please try again.',
+      );
+    } catch (e) {
+      final msg = e.toString().toLowerCase();
+      if (msg.contains('network') || msg.contains('socket')) {
+        throw const AuthFailure(
+          AuthExceptionCode.networkRequestFailed,
+          'Network unavailable. Check your connection and try again.',
+        );
+      }
       throw const AuthFailure(
         AuthExceptionCode.unknown,
         'Unable to sign in right now. Please try again.',
@@ -214,8 +283,45 @@ class FirebaseAuthRepository implements AuthRepository {
     } on AuthFailure {
       rethrow;
     } on FirebaseAuthException catch (e) {
+      if (e.code != 'user-disabled' &&
+          e.code != 'user-token-expired' &&
+          e.code != 'invalid-user-token' &&
+          e.code != 'user-not-found') {
+        try {
+          final net = await Connectivity().checkConnectivity();
+          if (net.every((r) => r == ConnectivityResult.none)) {
+            throw const AuthFailure(
+              AuthExceptionCode.networkRequestFailed,
+              'Network unavailable. Check your connection and try again.',
+            );
+          }
+        } on AuthFailure {
+          rethrow;
+        } catch (_) {}
+      }
       throw AuthErrorMapper.fromFirebaseCode(e.code);
+    } on SocketException {
+      throw const AuthFailure(
+        AuthExceptionCode.networkRequestFailed,
+        'Network unavailable. Check your connection and try again.',
+      );
+    } on TimeoutException {
+      throw const AuthFailure(
+        AuthExceptionCode.networkRequestFailed,
+        'Network unavailable. Check your connection and try again.',
+      );
     } catch (_) {
+      try {
+        final net = await Connectivity().checkConnectivity();
+        if (net.every((r) => r == ConnectivityResult.none)) {
+          throw const AuthFailure(
+            AuthExceptionCode.networkRequestFailed,
+            'Network unavailable. Check your connection and try again.',
+          );
+        }
+      } on AuthFailure {
+        rethrow;
+      } catch (_) {}
       throw const AuthFailure(
         AuthExceptionCode.unknown,
         'Unable to check verification status. Please try again.',
@@ -245,7 +351,39 @@ class FirebaseAuthRepository implements AuthRepository {
       await user.updatePassword(newPassword);
     } on FirebaseAuthException catch (e) {
       throw AuthErrorMapper.fromFirebaseCode(e.code);
-    } catch (_) {
+    } on SocketException {
+      throw const AuthFailure(
+        AuthExceptionCode.networkRequestFailed,
+        'Network unavailable. Check your connection and try again.',
+      );
+    } on TimeoutException {
+      throw const AuthFailure(
+        AuthExceptionCode.networkRequestFailed,
+        'Network unavailable. Check your connection and try again.',
+      );
+    } on PlatformException catch (e) {
+      final msg = '${e.code} ${e.message ?? ''}'.toLowerCase();
+      if (msg.contains('network') ||
+          msg.contains('timeout') ||
+          msg.contains('unavailable') ||
+          msg.contains('unreachable')) {
+        throw const AuthFailure(
+          AuthExceptionCode.networkRequestFailed,
+          'Network unavailable. Check your connection and try again.',
+        );
+      }
+      throw const AuthFailure(
+        AuthExceptionCode.unknown,
+        'Unable to complete this request. Please try again.',
+      );
+    } catch (e) {
+      final msg = e.toString().toLowerCase();
+      if (msg.contains('network') || msg.contains('socket')) {
+        throw const AuthFailure(
+          AuthExceptionCode.networkRequestFailed,
+          'Network unavailable. Check your connection and try again.',
+        );
+      }
       throw const AuthFailure(
         AuthExceptionCode.unknown,
         'Unable to update password right now. Please try again.',
@@ -259,7 +397,39 @@ class FirebaseAuthRepository implements AuthRepository {
       await _client.signOut();
     } on FirebaseAuthException catch (e) {
       throw AuthErrorMapper.fromFirebaseCode(e.code);
-    } catch (_) {
+    } on SocketException {
+      throw const AuthFailure(
+        AuthExceptionCode.networkRequestFailed,
+        'Network unavailable. Check your connection and try again.',
+      );
+    } on TimeoutException {
+      throw const AuthFailure(
+        AuthExceptionCode.networkRequestFailed,
+        'Network unavailable. Check your connection and try again.',
+      );
+    } on PlatformException catch (e) {
+      final msg = '${e.code} ${e.message ?? ''}'.toLowerCase();
+      if (msg.contains('network') ||
+          msg.contains('timeout') ||
+          msg.contains('unavailable') ||
+          msg.contains('unreachable')) {
+        throw const AuthFailure(
+          AuthExceptionCode.networkRequestFailed,
+          'Network unavailable. Check your connection and try again.',
+        );
+      }
+      throw const AuthFailure(
+        AuthExceptionCode.unknown,
+        'Unable to complete this request. Please try again.',
+      );
+    } catch (e) {
+      final msg = e.toString().toLowerCase();
+      if (msg.contains('network') || msg.contains('socket')) {
+        throw const AuthFailure(
+          AuthExceptionCode.networkRequestFailed,
+          'Network unavailable. Check your connection and try again.',
+        );
+      }
       throw const AuthFailure(
         AuthExceptionCode.unknown,
         'Unable to sign out right now.',

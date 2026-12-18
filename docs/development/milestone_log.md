@@ -591,3 +591,28 @@ Coordinator, Sync Centre, Logout Protection, Persistent Cache Isolation,
 offline session restoration fix, `offline_sync_test.dart`,
 `tool/android_offline_sync_e2e.ps1`, and M09 documentation, verified against
 actual tool outputs.
+
+For M10 (**Complete**), following owner approval of M09, Google Antigravity
+completed Final Testing, Security Verification, and Release APK Preparation
+under the mandatory feature freeze:
+- Hardened `FirebaseAuthRepository.reloadAndRefreshIfVerified()` to verify
+  device offline status via `Connectivity().checkConnectivity()` before
+  mapping reload errors to `networkRequestFailed` (removing `unknown` from
+  offline cached fallback), gated the debug-only test notification button behind
+  `kDebugMode`, and enforced fail-closed cache isolation in `FitPulseApp`.
+- Executed final regressions: **0** analysis issues, **218/218** Flutter
+  tests, **29/29** Firestore security blocks, **2/2** Auth+Firestore emulator
+  tests, and **6/6** M09 Android E2E blocks (`12/12` screenshots).
+- Built and verified the release APK (`flutter build apk --release --no-pub`,
+  `68,800,851` bytes, SHA-256
+  `31334FF5428227226953082AF75AB871752F59482884EA0BB427005A1F1EAB8E`,
+  debug-key signed per `build.gradle.kts`), verified cold/warm startup
+  (`5441 ms` / `30 ms`) and Guest Mode/Dark Mode/Offline Guest smoke checks on
+  `emulator-5554`.
+- Updated `README.md` and created `docs/development/final_testing_and_release.md`,
+  `docs/development/final_test_matrix.md`, and
+  `docs/development/final_requirements_audit.md`; evidence saved under
+  `%USERPROFILE%\Documents\FitPulse-evidence\M10\`.
+AI contribution: Google Antigravity performed the M10 security hardening, final
+regressions, release APK build/verification, performance measurement, and
+final documentation, verified against actual tool outputs.
