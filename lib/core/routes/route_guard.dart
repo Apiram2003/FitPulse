@@ -30,6 +30,7 @@ abstract final class RouteGuard {
       case AppRoutes.waterDashboard:
       case AppRoutes.sleepDashboard:
       case AppRoutes.goals:
+      case AppRoutes.analytics:
         return state == AccessState.guest || state == AccessState.eligible;
       case AppRoutes.workoutHistory:
       case AppRoutes.mealPlanner:

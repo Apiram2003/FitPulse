@@ -7,6 +7,7 @@ import '../../features/auth/views/register_screen.dart';
 import '../../features/auth/views/forgot_password_screen.dart';
 import '../../features/auth/views/profile_setup_screen.dart';
 import '../../features/auth/views/email_verification_screen.dart';
+import '../../features/analytics/views/analytics_screen.dart';
 import '../../features/dashboard/views/main_navigation_screen.dart';
 import '../../features/goals/views/fitness_goals_screen.dart';
 import '../../features/goals/views/goal_history_screen.dart';
@@ -79,6 +80,7 @@ class AppRouter {
         name == AppRoutes.sleepHistory ||
         name == AppRoutes.goals ||
         name == AppRoutes.goalHistory ||
+        name == AppRoutes.analytics ||
         name == AppRoutes.appearance ||
         AppRoutes.legal.contains(name) ||
         AppRoutes.auth.contains(name) ||
@@ -162,6 +164,8 @@ class AppRouter {
           return const FitnessGoalsScreen();
         case AppRoutes.goalHistory:
           return const GoalHistoryScreen();
+        case AppRoutes.analytics:
+          return AnalyticsScreen(isGuestOverride: access == AccessState.guest);
         case AppRoutes.termsOfService:
           return const LegalDocumentScreen(
             document: LegalDocuments.termsOfService,

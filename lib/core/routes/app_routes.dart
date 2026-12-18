@@ -18,6 +18,7 @@ abstract final class AppRoutes {
   static const sleepHistory = '/sleep-history';
   static const goals = '/goals';
   static const goalHistory = '/goal-history';
+  static const analytics = '/analytics';
 
   // Presentation only. Verification and profile setup are guarded.
   static const login = '/login';
@@ -40,7 +41,6 @@ abstract final class AppRoutes {
   static const legal = {termsOfService, privacyPolicy};
   static const personal = {
     '/profile': 'Profile',
-    '/analytics': 'Analytics',
     '/reports': 'PDF Reports',
     '/sync': 'Sync Centre',
     '/reminders': 'Notifications and Reminders',

@@ -459,3 +459,29 @@ AI contribution: Google Antigravity implemented `DashboardSummaryEngine`,
 `WaterRecord.syncMetadata`, `'Dashboard'` / `'${cat.label} goal'` test
 selectors, and `scrollUntilVisible` widget test scrolling, verified against
 actual tool outputs.
+
+For M08.1 (**Complete**), following owner approval of M07 closure, Google
+Antigravity implemented Analytics and Progress Reports using MVVM, Provider, and
+Material 3:
+- `AnalyticsDateRange`, `AnalyticsEngine`, and reusable `ProgressReportData`
+  (`lib/features/analytics/models/analytics_models.dart`) supporting 7D, 30D,
+  90D, and validated Custom ranges, deterministic period comparisons, and
+  summaries across Workout (including strength volume & personal bests),
+  Nutrition (logged-day averages, 4/4/9 macro energy, nullable fibre), Weight
+  & BMI, Water Intake, Sleep (overlap-free via `SleepCalculator`), and Goal
+  History snapshots.
+- `AnalyticsBarChart` (`lib/features/analytics/widgets/analytics_bar_chart.dart`)
+  and `AnalyticsScreen` (`lib/features/analytics/views/analytics_screen.dart`),
+  wired into `AppRoutes.analytics` and `MoreScreen` with Guest demo and offline
+  cached-data indicators.
+- Verified **0** analysis issues, **195/195** Flutter tests, **29/29**
+  Firestore security blocks, **2/2** Auth+Firestore emulator tests, Android E2E
+  Analytics verification (`tool/android_analytics_e2e.ps1`) on `emulator-5554`
+  (`demo-fitpulse`), and restored the normal `fitpulse-apiram` debug APK, Light
+  mode, `font_scale=1.0`, and Wi-Fi/Data. Documented in
+  `docs/development/analytics_and_progress.md`; evidence saved under
+  `%USERPROFILE%\Documents\FitPulse-evidence\M08.1\`.
+AI contribution: Google Antigravity implemented `AnalyticsEngine`,
+`ProgressReportData`, `AnalyticsBarChart`, `AnalyticsScreen`,
+`analytics_module_test.dart`, `tool/android_analytics_e2e.ps1`, and M08.1
+documentation, verified against actual tool outputs.
