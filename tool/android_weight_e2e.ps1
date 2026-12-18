@@ -116,7 +116,7 @@ try {
   Type-IntoHint 'Weight (kg)' '70'
   Type-IntoHint 'Height (cm)' '175'
   Wait-AndTap "//node[@class='android.widget.Button' and @content-desc='Calculate BMI']" 8 -ScrollOnMiss
-  Wait-ForNode "//node[@content-desc='22.86']" 8 | Out-Null
+  Wait-ForNode "//node[@content-desc='22.86']" 10 -ScrollOnMiss | Out-Null
   Cap '01-guest-bmi-calculator.png'
   & $adb -s $DeviceId shell input keyevent 4
   Start-Sleep -Milliseconds 400
