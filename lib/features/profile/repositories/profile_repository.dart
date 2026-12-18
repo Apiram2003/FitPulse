@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/user_profile.dart';
@@ -35,10 +37,28 @@ class FirestoreProfileRepository implements ProfileRepository {
   @override
   Future<UserProfile?> fetchProfile(String uid) async {
     try {
-      final snap = await _db
-          .collection('users')
-          .doc(uid)
-          .get(const GetOptions(source: Source.server));
+      DocumentSnapshot<Map<String, dynamic>> snap;
+      try {
+        snap = await _db
+            .collection('users')
+            .doc(uid)
+            .get(const GetOptions(source: Source.server))
+            .timeout(const Duration(seconds: 4));
+      } on TimeoutException {
+        snap = await _db
+            .collection('users')
+            .doc(uid)
+            .get(const GetOptions(source: Source.cache));
+      } on FirebaseException catch (e) {
+        if (e.code == 'unavailable' || e.code == 'deadline-exceeded') {
+          snap = await _db
+              .collection('users')
+              .doc(uid)
+              .get(const GetOptions(source: Source.cache));
+        } else {
+          rethrow;
+        }
+      }
       if (snap.metadata.hasPendingWrites) {
         throw const ProfileFailure(
           'Profile changes are still syncing. Please retry.',
@@ -49,6 +69,11 @@ class FirestoreProfileRepository implements ProfileRepository {
       if (profile == null) {
         throw const ProfileFailure(
           'Your profile record is incomplete or unreadable.',
+        );
+      }
+      if (snap.metadata.isFromCache && !profile.profileCompleted) {
+        throw const ProfileFailure(
+          'An internet connection is required to verify profile setup.',
         );
       }
       return profile;

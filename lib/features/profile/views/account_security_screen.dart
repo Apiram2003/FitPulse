@@ -5,8 +5,8 @@ import '../../../core/constants/app_dimensions.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/confirmation_dialog.dart';
 import '../../auth/viewmodels/auth_session_controller.dart';
+import '../../sync/widgets/logout_pending_dialog.dart';
 
 /// M08.2 Account Security screen: email/verification status, provider info,
 /// reauthenticated password change, password reset, and logout.
@@ -102,11 +102,7 @@ class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
   }
 
   Future<void> _logout(AuthSessionController session) async {
-    final ok = await const ConfirmationDialog(
-      title: 'Log out?',
-      message: 'Sign out of your FitPulse account on this device?',
-      confirmLabel: 'Log out',
-    ).show(context);
+    final ok = await LogoutProtectionHelper.confirmLogout(context);
     if (!ok || !mounted) return;
     await session.signOut();
     if (!mounted) return;

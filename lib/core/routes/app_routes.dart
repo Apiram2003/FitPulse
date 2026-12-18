@@ -24,6 +24,7 @@ abstract final class AppRoutes {
   static const accountSecurity = '/account-security';
   static const reports = '/reports';
   static const reminders = '/reminders';
+  static const sync = '/sync';
 
   // Presentation only. Verification and profile setup are guarded.
   static const login = '/login';
@@ -47,10 +48,8 @@ abstract final class AppRoutes {
   static const personal = {
     profile: 'Profile',
     reports: 'PDF Reports',
-    '/sync': 'Sync Centre',
+    sync: 'Sync Centre',
     reminders: 'Notifications and Reminders',
   };
-  static const unavailable = {
-    ...personal,
-  };
+  static const Map<String, String> unavailable = {};
 }

@@ -31,6 +31,7 @@ import '../../features/settings/views/about_screen.dart';
 import '../../features/settings/views/appearance_screen.dart';
 import '../../features/settings/views/application_settings_screen.dart';
 import '../../features/settings/views/help_centre_screen.dart';
+import '../../features/sync/views/sync_centre_screen.dart';
 import '../../features/workout/views/exercise_library_screen.dart';
 import '../../features/workout/views/workout_history_screen.dart';
 import '../../features/workout/views/workout_templates_screen.dart';
@@ -93,6 +94,7 @@ class AppRouter {
         name == AppRoutes.accountSecurity ||
         name == AppRoutes.reports ||
         name == AppRoutes.reminders ||
+        name == AppRoutes.sync ||
         name == AppRoutes.help ||
         name == AppRoutes.about ||
         name == AppRoutes.appearance ||
@@ -190,6 +192,8 @@ class AppRouter {
           return const ProgressReportsScreen();
         case AppRoutes.reminders:
           return const NotificationSettingsScreen();
+        case AppRoutes.sync:
+          return const SyncCentreScreen();
         case AppRoutes.help:
           return const HelpCentreScreen();
         case AppRoutes.about:

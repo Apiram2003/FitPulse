@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -507,7 +507,7 @@ class NotificationsViewModel extends ChangeNotifier {
       channel: NotificationChannels.test,
       payload: AppRoutes.reminders,
     );
-    if (delay <= const Duration(seconds: 15)) {
+    if (kDebugMode && delay <= const Duration(seconds: 15)) {
       Future<void>.delayed(delay, () async {
         if (_uid != boundUid || _isGuest) return;
         await _service.cancelNotification(id);

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'core/routes/app_router.dart';
 import 'core/routes/route_guard.dart';
+import 'core/services/connectivity_service.dart';
 import 'core/services/firebase_initialisation_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/viewmodels/auth_session_controller.dart';
@@ -32,6 +33,8 @@ import 'features/settings/repositories/settings_repository.dart';
 import 'features/settings/repositories/theme_preferences_repository.dart';
 import 'features/settings/viewmodels/settings_viewmodel.dart';
 import 'features/settings/viewmodels/theme_viewmodel.dart';
+import 'features/sync/services/sync_coordinator.dart';
+import 'features/sync/viewmodels/sync_viewmodel.dart';
 import 'features/workout/models/custom_exercise.dart';
 import 'features/workout/models/workout_plan.dart';
 import 'features/workout/models/workout_session.dart';
@@ -53,6 +56,9 @@ class FitPulseApp extends StatefulWidget {
     this.goalsViewModel,
     this.settingsViewModel,
     this.notificationsViewModel,
+    this.syncViewModel,
+    this.connectivityService,
+    this.syncCoordinator,
   });
   final FirebaseInitialisationService? firebase;
   final ThemeViewModel? initializedTheme;
@@ -65,6 +71,9 @@ class FitPulseApp extends StatefulWidget {
   final GoalsViewModel? goalsViewModel;
   final SettingsViewModel? settingsViewModel;
   final NotificationsViewModel? notificationsViewModel;
+  final SyncViewModel? syncViewModel;
+  final ConnectivityService? connectivityService;
+  final SyncCoordinator? syncCoordinator;
 
   @override
   State<FitPulseApp> createState() => _FitPulseAppState();
@@ -131,6 +140,18 @@ class _FitPulseAppState extends State<FitPulseApp> {
   late final NotificationsViewModel _notificationsVm =
       widget.notificationsViewModel ??
       NotificationsViewModel(service: FlutterLocalNotificationService());
+  late final ConnectivityService _connectivityService =
+      widget.connectivityService ?? ConnectivityPlusService();
+  late final SyncCoordinator _syncCoordinator =
+      widget.syncCoordinator ?? FirestoreSyncCoordinator();
+  late final SyncViewModel _syncVm =
+      widget.syncViewModel ??
+      SyncViewModel(
+        connectivity: _connectivityService,
+        coordinator: _syncCoordinator,
+      );
+  String? _lastAuthenticatedUid;
+  Future<void>? _pendingCacheIsolation;
 
   @override
   void initState() {
@@ -145,6 +166,22 @@ class _FitPulseAppState extends State<FitPulseApp> {
     _workoutVm.addListener(_syncNotificationsDependencies);
     _nutritionVm.addListener(_syncNotificationsDependencies);
     _goalsVm.addListener(_syncNotificationsDependencies);
+    _weightVm.addListener(_notifySyncChanged);
+    _waterVm.addListener(_notifySyncChanged);
+    _sleepVm.addListener(_notifySyncChanged);
+    _syncVm.attachModules(
+      workout: _workoutVm,
+      nutrition: _nutritionVm,
+      weight: _weightVm,
+      water: _waterVm,
+      sleep: _sleepVm,
+      goals: _goalsVm,
+      settings: _settingsVm,
+      session: widget.authSession,
+    );
+    if (widget.connectivityService == null) {
+      _connectivityService.initialize();
+    }
     if (widget.notificationsViewModel == null) {
       _notificationsVm.initialize(onTap: _handleNotificationTap);
     }
@@ -178,7 +215,10 @@ class _FitPulseAppState extends State<FitPulseApp> {
       mealPlans: _nutritionVm.mealPlans,
       goals: _goalsVm.goals,
     );
+    _syncVm.notifyModuleUpdated();
   }
+
+  void _notifySyncChanged() => _syncVm.notifyModuleUpdated();
 
   void _handleNotificationTap(String? payload) {
     if (payload == null || payload.isEmpty) return;
@@ -199,6 +239,9 @@ class _FitPulseAppState extends State<FitPulseApp> {
     _workoutVm.removeListener(_syncNotificationsDependencies);
     _nutritionVm.removeListener(_syncNotificationsDependencies);
     _goalsVm.removeListener(_syncNotificationsDependencies);
+    _weightVm.removeListener(_notifySyncChanged);
+    _waterVm.removeListener(_notifySyncChanged);
+    _sleepVm.removeListener(_notifySyncChanged);
     if (widget.workoutViewModel == null) {
       _workoutVm.dispose();
     }
@@ -223,30 +266,57 @@ class _FitPulseAppState extends State<FitPulseApp> {
     if (widget.notificationsViewModel == null) {
       _notificationsVm.dispose();
     }
+    if (widget.syncViewModel == null) {
+      _syncVm.dispose();
+    }
+    if (widget.connectivityService == null) {
+      _connectivityService.dispose();
+    }
     super.dispose();
   }
 
-  void _syncWorkoutSession() {
+  Future<void> _syncWorkoutSession() async {
     final s = widget.authSession;
     final eligible = s?.accessState == AccessState.eligible;
     final guest = s == null || s.accessState == AccessState.guest;
     final uid = eligible ? s?.user?.uid : null;
-    _workoutVm.bindSession(uid: uid, isGuest: guest);
-    _nutritionVm.bindSession(uid: uid, isGuest: guest);
-    _weightVm.bindSession(
+
+    if (_lastAuthenticatedUid != null && _lastAuthenticatedUid != uid) {
+      // Stop all previous-account listeners and clear in-memory state first.
+      await _workoutVm.bindSession(uid: null, isGuest: guest);
+      await _nutritionVm.bindSession(uid: null, isGuest: guest);
+      await _weightVm.bindSession(uid: null, isGuest: guest);
+      await _waterVm.bindSession(uid: null, isGuest: guest);
+      await _sleepVm.bindSession(uid: null, isGuest: guest);
+      await _goalsVm.bindSession(uid: null, isGuest: guest);
+      await _settingsVm.bindSession(uid: null, isGuest: guest);
+      await _notificationsVm.bindSession(uid: null, isGuest: guest);
+      _syncVm.bindSession(uid: null, isGuest: guest);
+
+      _pendingCacheIsolation = _syncCoordinator.clearAccountCacheSafely();
+      await _pendingCacheIsolation;
+      _pendingCacheIsolation = null;
+    } else if (_pendingCacheIsolation != null) {
+      await _pendingCacheIsolation;
+    }
+
+    _lastAuthenticatedUid = uid;
+    await _workoutVm.bindSession(uid: uid, isGuest: guest);
+    await _nutritionVm.bindSession(uid: uid, isGuest: guest);
+    await _weightVm.bindSession(
       uid: uid,
       isGuest: guest,
       profileHeightCm: eligible ? s?.profile?.heightCm : null,
     );
-    _waterVm.bindSession(uid: uid, isGuest: guest);
-    _sleepVm.bindSession(uid: uid, isGuest: guest);
-    _goalsVm.bindSession(
+    await _waterVm.bindSession(uid: uid, isGuest: guest);
+    await _sleepVm.bindSession(uid: uid, isGuest: guest);
+    await _goalsVm.bindSession(
       uid: uid,
       isGuest: guest,
       preferredWorkoutDays: eligible ? s?.profile?.preferredWorkoutDays : null,
     );
-    _settingsVm.bindSession(uid: uid, isGuest: guest);
-    _notificationsVm.bindSession(
+    await _settingsVm.bindSession(uid: uid, isGuest: guest);
+    await _notificationsVm.bindSession(
       uid: uid,
       isGuest: guest,
       settings: _settingsVm.settings,
@@ -255,6 +325,7 @@ class _FitPulseAppState extends State<FitPulseApp> {
       mealPlans: _nutritionVm.mealPlans,
       goals: _goalsVm.goals,
     );
+    _syncVm.bindSession(uid: uid, isGuest: guest);
   }
 
   @override
@@ -282,8 +353,10 @@ class _FitPulseAppState extends State<FitPulseApp> {
       ),
     );
     Widget root = ChangeNotifierProvider.value(
-      value: _notificationsVm,
+      value: _syncVm,
       child: ChangeNotifierProvider.value(
+        value: _notificationsVm,
+        child: ChangeNotifierProvider.value(
         value: _settingsVm,
         child: ChangeNotifierProvider.value(
           value: _goalsVm,
@@ -302,6 +375,7 @@ class _FitPulseAppState extends State<FitPulseApp> {
           ),
         ),
       ),
+    ),
     );
     final firebase = widget.firebase;
     if (firebase != null) {

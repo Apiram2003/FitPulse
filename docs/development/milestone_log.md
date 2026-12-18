@@ -552,3 +552,42 @@ AI contribution: Google Antigravity implemented the Local Notifications module,
 PDF Progress Reports module, `notifications_test.dart`, `pdf_reports_test.dart`,
 `tool/android_notifications_reports_e2e.ps1`, and M08.3 documentation + M08
 requirements audit, verified against actual tool outputs.
+
+For M09 (**Complete**), following owner approval of M08.3, Google Antigravity
+implemented Offline Functionality, Synchronisation, Sync Centre, Logout
+Pending-Write Protection, and Persistent Account Cache Isolation:
+- `ConnectivityPlusService` / `FakeConnectivityService` (`connectivity_plus:
+  ^7.3.2`) distinguishing `unknown`, `offline`, and `interfaceAvailable`
+  without treating Wi-Fi as proof of Firebase reachability.
+- `FirestoreSyncCoordinator` / `FakeSyncCoordinator`, `SyncViewModel`, and
+  `SyncCentreScreen` replacing `/sync`, aggregating actual `hasPendingWrites`,
+  `isFromCache`, and error state across all 8 modules (`Workout`, `Nutrition`,
+  `Weight and BMI`, `Water Intake`, `Sleep Tracking`, `Fitness Goals`,
+  `Profile`, `Application Settings`), plus `Sync Now` / `Retry Sync` using
+  `enableNetwork()` and `waitForPendingWrites()`.
+- `LogoutProtectionHelper` (`Unsynchronised Changes` dialog with `Stay Signed
+  In`, `Retry Sync`, and explicit `Discard & Log Out` confirmation) wired into
+  `MoreScreen` and `AccountSecurityScreen`.
+- Persistent cache isolation on logout / account switch in `FitPulseApp`: stops
+  all listeners first, clears in-memory state, deletes app-internal PDF
+  reports, and runs `terminate()` + `clearPersistence()`.
+- Fixed offline session restoration in `AuthSessionController.restoreSession()`
+  and `FirestoreProfileRepository.fetchProfile()` (cached fallback while still
+  rejecting `hasPendingWrites` or incomplete profiles).
+- Hardened M08.3 test-notification foreground fallback with `kDebugMode` guard.
+- Verified **0** analysis issues, **218/218** Flutter tests, **29/29**
+  Firestore security blocks, **2/2** Auth+Firestore emulator tests, and Android
+  E2E (`tool/android_offline_sync_e2e.ps1` with fail-closed emulator safety
+  preflight) covering Guest offline mode, User A offline CRUD + restart +
+  reconnection + emulator REST verification, User A / User B persistent cache
+  isolation across offline restarts, Dark theme, and `2.0x` enlarged text.
+  Restored normal `fitpulse-apiram` debug APK, Light mode, `font_scale=1.0`,
+  and Wi-Fi/Data. Documented in `docs/development/offline_and_sync.md`,
+  `docs/development/account_cache_isolation.md`, and
+  `docs/development/offline_testing.md`; evidence saved under
+  `%USERPROFILE%\Documents\FitPulse-evidence\M09\`.
+AI contribution: Google Antigravity implemented the Connectivity, Sync
+Coordinator, Sync Centre, Logout Protection, Persistent Cache Isolation,
+offline session restoration fix, `offline_sync_test.dart`,
+`tool/android_offline_sync_e2e.ps1`, and M09 documentation, verified against
+actual tool outputs.

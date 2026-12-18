@@ -5,8 +5,8 @@ import '../../../core/routes/app_routes.dart';
 import '../../../core/routes/route_guard.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_button.dart';
-import '../../../core/widgets/confirmation_dialog.dart';
 import '../../../core/widgets/guest_access_dialog.dart';
+import '../../sync/widgets/logout_pending_dialog.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key, required this.access, required this.onExit});
@@ -39,7 +39,7 @@ class MoreScreen extends StatelessWidget {
         AppRoutes.appearance: 'Appearance',
         AppRoutes.settings: 'Application Settings',
         AppRoutes.reminders: 'Notifications',
-        '/sync': 'Sync Centre',
+        AppRoutes.sync: 'Sync Centre',
       },
       'Support and Information': {
         AppRoutes.help: 'Help Centre',
@@ -59,6 +59,7 @@ class MoreScreen extends StatelessWidget {
       AppRoutes.appearance,
       AppRoutes.settings,
       AppRoutes.reminders,
+      AppRoutes.sync,
       AppRoutes.help,
       AppRoutes.privacyPolicy,
       AppRoutes.termsOfService,
@@ -126,11 +127,9 @@ class MoreScreen extends StatelessWidget {
                 onExit();
                 return;
               }
-              final confirmed = await const ConfirmationDialog(
-                title: 'Sign out?',
-                message: 'You will need to sign in again to access your account.',
-                confirmLabel: 'Logout',
-              ).show(context);
+              final confirmed = await LogoutProtectionHelper.confirmLogout(
+                context,
+              );
               if (confirmed && context.mounted) onExit();
             },
           ),

@@ -166,7 +166,18 @@ class AuthSessionController extends ChangeNotifier {
         _profile = null;
         _status = AuthSessionStatus.unauthenticated;
       } else {
-        final refreshed = await _repository.reloadAndRefreshIfVerified();
+        AuthUserSnapshot? refreshed;
+        try {
+          refreshed = await _repository.reloadAndRefreshIfVerified();
+        } on AuthFailure catch (e) {
+          if ((e.code == AuthExceptionCode.networkRequestFailed ||
+                  e.code == AuthExceptionCode.unknown) &&
+              current.emailVerified) {
+            refreshed = current;
+          } else {
+            rethrow;
+          }
+        }
         if (gen != _generation) return;
         _user = refreshed;
         if (refreshed == null || refreshed.isAnonymous) {
