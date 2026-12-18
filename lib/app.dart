@@ -26,6 +26,8 @@ import 'features/nutrition/models/meal_record.dart';
 import 'features/nutrition/repositories/food_library_repository.dart';
 import 'features/nutrition/repositories/nutrition_repository.dart';
 import 'features/nutrition/viewmodels/nutrition_viewmodel.dart';
+import 'features/notifications/services/notification_service.dart';
+import 'features/notifications/viewmodels/notifications_viewmodel.dart';
 import 'features/settings/repositories/settings_repository.dart';
 import 'features/settings/repositories/theme_preferences_repository.dart';
 import 'features/settings/viewmodels/settings_viewmodel.dart';
@@ -50,6 +52,7 @@ class FitPulseApp extends StatefulWidget {
     this.sleepViewModel,
     this.goalsViewModel,
     this.settingsViewModel,
+    this.notificationsViewModel,
   });
   final FirebaseInitialisationService? firebase;
   final ThemeViewModel? initializedTheme;
@@ -61,12 +64,14 @@ class FitPulseApp extends StatefulWidget {
   final SleepViewModel? sleepViewModel;
   final GoalsViewModel? goalsViewModel;
   final SettingsViewModel? settingsViewModel;
+  final NotificationsViewModel? notificationsViewModel;
 
   @override
   State<FitPulseApp> createState() => _FitPulseAppState();
 }
 
 class _FitPulseAppState extends State<FitPulseApp> {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   late final router = AppRouter(session: widget.authSession);
   late final WorkoutViewModel _workoutVm =
       widget.workoutViewModel ??
@@ -123,6 +128,9 @@ class _FitPulseAppState extends State<FitPulseApp> {
       SettingsViewModel(
         settingsRepository: FirestoreSettingsRepository(),
       );
+  late final NotificationsViewModel _notificationsVm =
+      widget.notificationsViewModel ??
+      NotificationsViewModel(service: FlutterLocalNotificationService());
 
   @override
   void initState() {
@@ -133,6 +141,13 @@ class _FitPulseAppState extends State<FitPulseApp> {
     _waterVm.addListener(_syncGoalsModuleData);
     _sleepVm.addListener(_syncGoalsModuleData);
     _weightVm.addListener(_syncGoalsModuleData);
+    _settingsVm.addListener(_syncNotificationsDependencies);
+    _workoutVm.addListener(_syncNotificationsDependencies);
+    _nutritionVm.addListener(_syncNotificationsDependencies);
+    _goalsVm.addListener(_syncNotificationsDependencies);
+    if (widget.notificationsViewModel == null) {
+      _notificationsVm.initialize(onTap: _handleNotificationTap);
+    }
     if (widget.authSession != null ||
         widget.workoutViewModel != null ||
         widget.nutritionViewModel != null ||
@@ -155,6 +170,23 @@ class _FitPulseAppState extends State<FitPulseApp> {
     );
   }
 
+  void _syncNotificationsDependencies() {
+    _notificationsVm.updateDependencies(
+      settings: _settingsVm.settings,
+      profile: widget.authSession?.profile,
+      workoutPlans: _workoutVm.plans,
+      mealPlans: _nutritionVm.mealPlans,
+      goals: _goalsVm.goals,
+    );
+  }
+
+  void _handleNotificationTap(String? payload) {
+    if (payload == null || payload.isEmpty) return;
+    final access = widget.authSession?.accessState ?? AccessState.visitor;
+    if (!RouteGuard.allows(payload, access)) return;
+    _navigatorKey.currentState?.pushNamed(payload);
+  }
+
   @override
   void dispose() {
     widget.authSession?.removeListener(_syncWorkoutSession);
@@ -163,6 +195,10 @@ class _FitPulseAppState extends State<FitPulseApp> {
     _waterVm.removeListener(_syncGoalsModuleData);
     _sleepVm.removeListener(_syncGoalsModuleData);
     _weightVm.removeListener(_syncGoalsModuleData);
+    _settingsVm.removeListener(_syncNotificationsDependencies);
+    _workoutVm.removeListener(_syncNotificationsDependencies);
+    _nutritionVm.removeListener(_syncNotificationsDependencies);
+    _goalsVm.removeListener(_syncNotificationsDependencies);
     if (widget.workoutViewModel == null) {
       _workoutVm.dispose();
     }
@@ -183,6 +219,9 @@ class _FitPulseAppState extends State<FitPulseApp> {
     }
     if (widget.settingsViewModel == null) {
       _settingsVm.dispose();
+    }
+    if (widget.notificationsViewModel == null) {
+      _notificationsVm.dispose();
     }
     super.dispose();
   }
@@ -207,6 +246,15 @@ class _FitPulseAppState extends State<FitPulseApp> {
       preferredWorkoutDays: eligible ? s?.profile?.preferredWorkoutDays : null,
     );
     _settingsVm.bindSession(uid: uid, isGuest: guest);
+    _notificationsVm.bindSession(
+      uid: uid,
+      isGuest: guest,
+      settings: _settingsVm.settings,
+      profile: eligible ? s?.profile : null,
+      workoutPlans: _workoutVm.plans,
+      mealPlans: _nutritionVm.mealPlans,
+      goals: _goalsVm.goals,
+    );
   }
 
   @override
@@ -217,6 +265,7 @@ class _FitPulseAppState extends State<FitPulseApp> {
           ThemeViewModel(ThemePreferencesRepository()),
       child: Consumer<ThemeViewModel>(
         builder: (_, vm, child) => MaterialApp(
+          navigatorKey: _navigatorKey,
           builder: widget.firebase == null ? null : _startupStatus,
           title: 'FitPulse',
           theme: AppTheme.light,
@@ -233,18 +282,21 @@ class _FitPulseAppState extends State<FitPulseApp> {
       ),
     );
     Widget root = ChangeNotifierProvider.value(
-      value: _settingsVm,
+      value: _notificationsVm,
       child: ChangeNotifierProvider.value(
-        value: _goalsVm,
+        value: _settingsVm,
         child: ChangeNotifierProvider.value(
-          value: _sleepVm,
+          value: _goalsVm,
           child: ChangeNotifierProvider.value(
-            value: _waterVm,
+            value: _sleepVm,
             child: ChangeNotifierProvider.value(
-              value: _weightVm,
+              value: _waterVm,
               child: ChangeNotifierProvider.value(
-                value: _nutritionVm,
-                child: ChangeNotifierProvider.value(value: _workoutVm, child: app),
+                value: _weightVm,
+                child: ChangeNotifierProvider.value(
+                  value: _nutritionVm,
+                  child: ChangeNotifierProvider.value(value: _workoutVm, child: app),
+                ),
               ),
             ),
           ),

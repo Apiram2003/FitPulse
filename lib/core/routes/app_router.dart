@@ -23,8 +23,10 @@ import '../../features/nutrition/views/favourite_foods_screen.dart';
 import '../../features/nutrition/views/food_library_screen.dart';
 import '../../features/nutrition/views/meal_planner_screen.dart';
 import '../../features/nutrition/views/nutrition_history_screen.dart';
+import '../../features/notifications/views/notification_settings_screen.dart';
 import '../../features/profile/views/account_security_screen.dart';
 import '../../features/profile/views/my_profile_screen.dart';
+import '../../features/reports/views/progress_reports_screen.dart';
 import '../../features/settings/views/about_screen.dart';
 import '../../features/settings/views/appearance_screen.dart';
 import '../../features/settings/views/application_settings_screen.dart';
@@ -89,6 +91,8 @@ class AppRouter {
         name == AppRoutes.settings ||
         name == AppRoutes.profile ||
         name == AppRoutes.accountSecurity ||
+        name == AppRoutes.reports ||
+        name == AppRoutes.reminders ||
         name == AppRoutes.help ||
         name == AppRoutes.about ||
         name == AppRoutes.appearance ||
@@ -182,6 +186,10 @@ class AppRouter {
           return const MyProfileScreen();
         case AppRoutes.accountSecurity:
           return const AccountSecurityScreen();
+        case AppRoutes.reports:
+          return const ProgressReportsScreen();
+        case AppRoutes.reminders:
+          return const NotificationSettingsScreen();
         case AppRoutes.help:
           return const HelpCentreScreen();
         case AppRoutes.about:

@@ -22,6 +22,8 @@ abstract final class AppRoutes {
   static const settings = '/settings';
   static const profile = '/profile';
   static const accountSecurity = '/account-security';
+  static const reports = '/reports';
+  static const reminders = '/reminders';
 
   // Presentation only. Verification and profile setup are guarded.
   static const login = '/login';
@@ -44,9 +46,9 @@ abstract final class AppRoutes {
   static const legal = {termsOfService, privacyPolicy};
   static const personal = {
     profile: 'Profile',
-    '/reports': 'PDF Reports',
+    reports: 'PDF Reports',
     '/sync': 'Sync Centre',
-    '/reminders': 'Notifications and Reminders',
+    reminders: 'Notifications and Reminders',
   };
   static const unavailable = {
     ...personal,

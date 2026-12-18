@@ -33,12 +33,12 @@ class MoreScreen extends StatelessWidget {
         AppRoutes.profile: 'Profile',
         AppRoutes.goals: 'Fitness Goals',
         AppRoutes.analytics: 'Analytics',
-        '/reports': 'Progress Reports',
+        AppRoutes.reports: 'Progress Reports',
       },
       'Preferences': {
         AppRoutes.appearance: 'Appearance',
         AppRoutes.settings: 'Application Settings',
-        '/reminders': 'Notifications',
+        AppRoutes.reminders: 'Notifications',
         '/sync': 'Sync Centre',
       },
       'Support and Information': {
@@ -55,8 +55,10 @@ class MoreScreen extends StatelessWidget {
       AppRoutes.profile,
       AppRoutes.goals,
       AppRoutes.analytics,
+      AppRoutes.reports,
       AppRoutes.appearance,
       AppRoutes.settings,
+      AppRoutes.reminders,
       AppRoutes.help,
       AppRoutes.privacyPolicy,
       AppRoutes.termsOfService,
@@ -96,7 +98,7 @@ class MoreScreen extends StatelessWidget {
                           ),
                           if (!implemented.contains(item.key))
                             Text(
-                              'Scheduled for M08.3 / M09',
+                              'Scheduled for M09',
                               style: theme.textTheme.bodySmall,
                             ),
                         ],

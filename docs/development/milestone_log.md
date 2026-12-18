@@ -515,3 +515,40 @@ AI contribution: Google Antigravity implemented the Profile, Account Security,
 Settings, Help Centre, About FitPulse, `MoreScreen` updates,
 `profile_settings_help_test.dart`, `tool/android_profile_settings_e2e.ps1`, and
 M08.2 documentation, verified against actual tool outputs.
+
+For M08.3 (**Complete**), following owner approval of M08.2, Google
+Antigravity implemented Local Notifications and PDF Progress Reports using
+`flutter_local_notifications` (`23.2.0`), `timezone` (`0.11.2`),
+`flutter_timezone` (`5.1.1`), `pdf` (`3.13.1`), `printing` (`5.15.1`), and
+`path_provider` (`2.1.7`), with `compileSdk = 37` and core library desugaring
+enabled in `android/app/build.gradle.kts`:
+- `NotificationScheduleConfig` and `ReminderTimeUtils` for UID-scoped
+  device-local schedules (`SharedPreferences`), deterministic 31-bit FNV-1a IDs,
+  same-day and overnight quiet-hours skipping, and water-interval slot
+  computation.
+- `NotificationService`, `FlutterLocalNotificationService`,
+  `FakeNotificationService`, `NotificationsViewModel`, and
+  `NotificationSettingsScreen` replacing `/reminders`, supporting Android
+  permission handling, seven notification channels, inexact scheduling
+  (`inexactAllowWhileIdle`), workout/meal/water/sleep/goal/daily-summary
+  reminders, private-by-default content, account-switch cancellation, Guest
+  isolation, and `RouteGuard`-checked tap navigation.
+- `PdfReportGenerator` and `ProgressReportsScreen` replacing `/reports`,
+  reusing `AnalyticsEngine.buildReportData` and bundled `Inter` fonts for
+  offline A4 multi-page PDF generation, preview, safe-filename save, share, and
+  print interfaces, plus cached-data warnings and health/nutrition/BMI
+  disclaimers.
+- Verified **0** analysis issues, **213/213** Flutter tests, **29/29**
+  Firestore security blocks, **2/2** Auth+Firestore emulator tests, and Android
+  E2E verification (`tool/android_notifications_reports_e2e.ps1`) on
+  `emulator-5554` (`demo-fitpulse`) including genuine Android test notification
+  delivery (`dumpsys notification`), PDF generation/save/share/print, offline
+  mode, Dark theme, and `2.0x` enlarged text. Restored the normal
+  `fitpulse-apiram` debug APK, Light mode, `font_scale=1.0`, and Wi-Fi/Data.
+  Documented in `docs/development/local_notifications.md` and
+  `docs/development/pdf_progress_reports.md`; evidence saved under
+  `%USERPROFILE%\Documents\FitPulse-evidence\M08.3\`.
+AI contribution: Google Antigravity implemented the Local Notifications module,
+PDF Progress Reports module, `notifications_test.dart`, `pdf_reports_test.dart`,
+`tool/android_notifications_reports_e2e.ps1`, and M08.3 documentation + M08
+requirements audit, verified against actual tool outputs.

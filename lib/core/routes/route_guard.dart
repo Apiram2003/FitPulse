@@ -43,6 +43,8 @@ abstract final class RouteGuard {
       case AppRoutes.goalHistory:
       case AppRoutes.profile:
       case AppRoutes.accountSecurity:
+      case AppRoutes.reports:
+      case AppRoutes.reminders:
         return state == AccessState.eligible;
       case AppRoutes.verifyEmail:
         return state == AccessState.verificationRequired;

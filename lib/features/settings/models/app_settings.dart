@@ -117,7 +117,7 @@ class AppSettings {
     this.defaultAnalyticsPeriod = '7d',
     this.notificationPreferences = const NotificationPreferencesModel(),
     this.quietHours = const QuietHoursModel(),
-    this.notificationPrivacy = 'full',
+    this.notificationPrivacy = 'private',
     this.updatedAt,
     this.hasPendingWrites = false,
     this.isFromCache = false,
@@ -176,7 +176,7 @@ class AppSettings {
       notificationPrivacy:
           allowedNotificationPrivacy.contains(data['notificationPrivacy'])
           ? data['notificationPrivacy'] as String
-          : 'full',
+          : 'private',
       updatedAt: (data['updatedAt'] as Timestamp?)?.toDate().toLocal(),
       hasPendingWrites: doc.metadata.hasPendingWrites,
       isFromCache: doc.metadata.isFromCache,

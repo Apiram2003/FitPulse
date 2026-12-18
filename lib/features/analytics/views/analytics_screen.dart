@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_dimensions.dart';
+import '../../../core/routes/app_routes.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/empty_state_widget.dart';
+import '../../../core/widgets/guest_access_dialog.dart';
 import '../../../core/widgets/loading_state_widget.dart';
 import '../../../core/widgets/sync_status_indicator.dart';
 import '../../auth/viewmodels/auth_session_controller.dart';
@@ -190,7 +192,31 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         report.goals.snapshotCount > 0;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Analytics')),
+      appBar: AppBar(
+        title: const Text('Analytics'),
+        actions: [
+          IconButton(
+            tooltip: 'Progress Reports (PDF)',
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            onPressed: () async {
+              if (isGuest) {
+                final choice = await GuestAccessDialog.show(context);
+                if (!context.mounted || choice == GuestChoice.continueAsGuest) {
+                  return;
+                }
+                Navigator.pushNamed(
+                  context,
+                  choice == GuestChoice.signIn
+                      ? AppRoutes.login
+                      : AppRoutes.registration,
+                );
+                return;
+              }
+              Navigator.pushNamed(context, AppRoutes.reports);
+            },
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(AppDimensions.screenPadding),
         children: [
