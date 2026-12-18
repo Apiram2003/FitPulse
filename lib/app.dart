@@ -7,10 +7,13 @@ import 'core/routes/route_guard.dart';
 import 'core/services/firebase_initialisation_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/viewmodels/auth_session_controller.dart';
+import 'features/health/models/sleep_record.dart';
 import 'features/health/models/water_record.dart';
 import 'features/health/models/weight_record.dart';
+import 'features/health/repositories/sleep_repository.dart';
 import 'features/health/repositories/water_repository.dart';
 import 'features/health/repositories/weight_repository.dart';
+import 'features/health/viewmodels/sleep_viewmodel.dart';
 import 'features/health/viewmodels/water_viewmodel.dart';
 import 'features/health/viewmodels/weight_viewmodel.dart';
 import 'features/nutrition/models/custom_food.dart';
@@ -39,6 +42,7 @@ class FitPulseApp extends StatefulWidget {
     this.nutritionViewModel,
     this.weightViewModel,
     this.waterViewModel,
+    this.sleepViewModel,
   });
   final FirebaseInitialisationService? firebase;
   final ThemeViewModel? initializedTheme;
@@ -47,6 +51,7 @@ class FitPulseApp extends StatefulWidget {
   final NutritionViewModel? nutritionViewModel;
   final WeightViewModel? weightViewModel;
   final WaterViewModel? waterViewModel;
+  final SleepViewModel? sleepViewModel;
 
   @override
   State<FitPulseApp> createState() => _FitPulseAppState();
@@ -88,6 +93,14 @@ class _FitPulseAppState extends State<FitPulseApp> {
             ? FirestoreWaterRepository()
             : _GuestOnlyWaterRepository(),
       );
+  late final SleepViewModel _sleepVm =
+      widget.sleepViewModel ??
+      SleepViewModel(
+        sleepRepository:
+            (widget.firebase != null || Firebase.apps.isNotEmpty)
+            ? FirestoreSleepRepository()
+            : _GuestOnlySleepRepository(),
+      );
 
   @override
   void initState() {
@@ -97,7 +110,8 @@ class _FitPulseAppState extends State<FitPulseApp> {
         widget.workoutViewModel != null ||
         widget.nutritionViewModel != null ||
         widget.weightViewModel != null ||
-        widget.waterViewModel != null) {
+        widget.waterViewModel != null ||
+        widget.sleepViewModel != null) {
       Future.microtask(_syncWorkoutSession);
     }
   }
@@ -117,6 +131,9 @@ class _FitPulseAppState extends State<FitPulseApp> {
     if (widget.waterViewModel == null) {
       _waterVm.dispose();
     }
+    if (widget.sleepViewModel == null) {
+      _sleepVm.dispose();
+    }
     super.dispose();
   }
 
@@ -133,6 +150,7 @@ class _FitPulseAppState extends State<FitPulseApp> {
       profileHeightCm: eligible ? s?.profile?.heightCm : null,
     );
     _waterVm.bindSession(uid: uid, isGuest: guest);
+    _sleepVm.bindSession(uid: uid, isGuest: guest);
   }
 
   @override
@@ -159,12 +177,15 @@ class _FitPulseAppState extends State<FitPulseApp> {
       ),
     );
     Widget root = ChangeNotifierProvider.value(
-      value: _waterVm,
+      value: _sleepVm,
       child: ChangeNotifierProvider.value(
-        value: _weightVm,
+        value: _waterVm,
         child: ChangeNotifierProvider.value(
-          value: _nutritionVm,
-          child: ChangeNotifierProvider.value(value: _workoutVm, child: app),
+          value: _weightVm,
+          child: ChangeNotifierProvider.value(
+            value: _nutritionVm,
+            child: ChangeNotifierProvider.value(value: _workoutVm, child: app),
+          ),
         ),
       ),
     );
@@ -322,4 +343,23 @@ class _GuestOnlyWaterRepository implements WaterRepository {
   Stream<int?> watchDailyWaterTargetMl(String uid) => Stream.value(null);
   @override
   Future<void> saveDailyWaterTargetMl(String uid, int targetMl) async {}
+}
+
+class _GuestOnlySleepRepository implements SleepRepository {
+  @override
+  Stream<List<SleepRecord>> watchSleepRecords(String uid) =>
+      const Stream.empty();
+  @override
+  Future<void> createSleepRecord(String uid, SleepRecord record) async {}
+  @override
+  Future<void> updateSleepRecord(String uid, SleepRecord record) async {}
+  @override
+  Future<void> deleteSleepRecord(String uid, String recordId) async {}
+  @override
+  Stream<int?> watchDailySleepTargetMinutes(String uid) => Stream.value(null);
+  @override
+  Future<void> saveDailySleepTargetMinutes(
+    String uid,
+    int targetMinutes,
+  ) async {}
 }

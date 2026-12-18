@@ -14,6 +14,8 @@ abstract final class AppRoutes {
   static const weightHistory = '/weight-history';
   static const waterDashboard = '/water-intake';
   static const waterHistory = '/water-history';
+  static const sleepDashboard = '/sleep-tracking';
+  static const sleepHistory = '/sleep-history';
 
   // Presentation only. Verification and profile setup are guarded.
   static const login = '/login';

@@ -264,6 +264,12 @@ class HealthDashboardTab extends StatelessWidget {
               onPressed: () =>
                   Navigator.of(context).pushNamed(AppRoutes.waterDashboard),
             ),
+            AppButton(
+              label: 'Sleep Tracking',
+              variant: AppButtonVariant.outlined,
+              onPressed: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.sleepDashboard),
+            ),
           ],
         ),
         const SizedBox(height: AppDimensions.space16),

@@ -9,6 +9,8 @@ import '../../features/auth/views/profile_setup_screen.dart';
 import '../../features/auth/views/email_verification_screen.dart';
 import '../../features/dashboard/views/main_navigation_screen.dart';
 import '../../features/health/views/bmi_calculator_screen.dart';
+import '../../features/health/views/sleep_dashboard_screen.dart';
+import '../../features/health/views/sleep_history_screen.dart';
 import '../../features/health/views/water_dashboard_screen.dart';
 import '../../features/health/views/water_history_screen.dart';
 import '../../features/health/views/weight_history_screen.dart';
@@ -71,6 +73,8 @@ class AppRouter {
         name == AppRoutes.weightHistory ||
         name == AppRoutes.waterDashboard ||
         name == AppRoutes.waterHistory ||
+        name == AppRoutes.sleepDashboard ||
+        name == AppRoutes.sleepHistory ||
         name == AppRoutes.appearance ||
         AppRoutes.legal.contains(name) ||
         AppRoutes.auth.contains(name) ||
@@ -146,6 +150,10 @@ class AppRouter {
           return const WaterDashboardScreen();
         case AppRoutes.waterHistory:
           return const WaterHistoryScreen();
+        case AppRoutes.sleepDashboard:
+          return const SleepDashboardScreen();
+        case AppRoutes.sleepHistory:
+          return const SleepHistoryScreen();
         case AppRoutes.termsOfService:
           return const LegalDocumentScreen(
             document: LegalDocuments.termsOfService,

@@ -359,3 +359,36 @@ repository, ViewModel, UI screens/chart, `water_intake_module_test.dart`,
 `tool/android_water_e2e.ps1`, and documentation, and diagnosed/fixed the
 PowerShell UTF-8 middle-dot selector mismatch during Android E2E automation,
 verified against actual tool outputs.
+
+For M07.6 (**Complete**), following owner approval of M07.5, Google
+Antigravity implemented Sleep Tracking and Sleep Progress Analytics using MVVM,
+Repository Pattern, Provider, and Material 3:
+- `SleepCalculator` and `SleepRecord` aligned with
+  `users/{uid}/sleep_records/{recordId}` (`recordId`, `bedtime`, `wakeUpTime`,
+  `sleepDate`, `awakeDurationMinutes`, `sleepDurationMinutes`, `sleepQuality`,
+  `notes`, `createdAt`, `updatedAt`) and
+  `users/{uid}/fitness_goals/goal_daily_sleep` (`sleep` / `sleep_minutes` /
+  `min` / `minimum`).
+- Nearest-minute rounding (`(inBedMs + 30000) ~/ 60000 - awakeDurationMinutes`),
+  wake-up local date attribution (`sleepDate`), overlapping-interval merge
+  protection, and user-reported `1..5` quality labels.
+- `SleepRepository` / `FirestoreSleepRepository` with lazy `FirebaseFirestore`
+  resolution, `includeMetadataChanges: true` sync metadata, and 2-second offline
+  write fallback with `onAsyncWriteError` forwarding.
+- `SleepViewModel` with `bindSession`, `SubscriptionBag` cleanup, stale-UID
+  guards, and 7D/30D analytics (`recordedDayCount` denominator).
+- `SleepDashboardScreen`, `SleepHistoryScreen`, `SleepDurationChart`, and
+  `HealthDashboardTab` integration, with `GuestAccessDialog` restrictions and
+  `ConfirmationDialog` delete confirmation.
+- Verified **0** analysis issues, **181/181** Flutter tests, **29/29**
+  Firestore security blocks, **2/2** Auth+Firestore emulator tests, **6/6**
+  Android E2E Sleep scenarios (`tool/android_sleep_e2e.ps1`) with Firestore
+  Emulator document verification on `emulator-5554`, and restored the normal
+  `fitpulse-apiram` debug APK, Light mode, `font_scale=1.0`, and Wi-Fi/Data.
+  Documented in `docs/development/sleep_tracking.md`; evidence saved under
+  `%USERPROFILE%\Documents\FitPulse-evidence\M07.6\`.
+AI contribution: Google Antigravity implemented the Sleep Tracking models,
+repository, ViewModel, UI screens/chart, `sleep_tracking_module_test.dart`,
+`tool/android_sleep_e2e.ps1`, and documentation, and diagnosed/fixed compact
+320px `Row` overflows and `FakeAsync` widget test `Future.delayed` timing,
+verified against actual tool outputs.
