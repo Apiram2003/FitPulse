@@ -7,6 +7,13 @@ import 'core/routes/route_guard.dart';
 import 'core/services/firebase_initialisation_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/viewmodels/auth_session_controller.dart';
+import 'features/nutrition/models/custom_food.dart';
+import 'features/nutrition/models/favourite_food.dart';
+import 'features/nutrition/models/meal_plan.dart';
+import 'features/nutrition/models/meal_record.dart';
+import 'features/nutrition/repositories/food_library_repository.dart';
+import 'features/nutrition/repositories/nutrition_repository.dart';
+import 'features/nutrition/viewmodels/nutrition_viewmodel.dart';
 import 'features/settings/repositories/theme_preferences_repository.dart';
 import 'features/settings/viewmodels/theme_viewmodel.dart';
 import 'features/workout/models/custom_exercise.dart';
@@ -23,11 +30,13 @@ class FitPulseApp extends StatefulWidget {
     this.firebase,
     this.authSession,
     this.workoutViewModel,
+    this.nutritionViewModel,
   });
   final FirebaseInitialisationService? firebase;
   final ThemeViewModel? initializedTheme;
   final AuthSessionController? authSession;
   final WorkoutViewModel? workoutViewModel;
+  final NutritionViewModel? nutritionViewModel;
 
   @override
   State<FitPulseApp> createState() => _FitPulseAppState();
@@ -44,12 +53,23 @@ class _FitPulseAppState extends State<FitPulseApp> {
             : _GuestOnlyWorkoutRepository(),
         libraryRepository: AssetExerciseLibraryRepository(),
       );
+  late final NutritionViewModel _nutritionVm =
+      widget.nutritionViewModel ??
+      NutritionViewModel(
+        nutritionRepository:
+            (widget.firebase != null || Firebase.apps.isNotEmpty)
+            ? FirestoreNutritionRepository()
+            : _GuestOnlyNutritionRepository(),
+        libraryRepository: AssetFoodLibraryRepository(),
+      );
 
   @override
   void initState() {
     super.initState();
     widget.authSession?.addListener(_syncWorkoutSession);
-    if (widget.authSession != null || widget.workoutViewModel != null) {
+    if (widget.authSession != null ||
+        widget.workoutViewModel != null ||
+        widget.nutritionViewModel != null) {
       Future.microtask(_syncWorkoutSession);
     }
   }
@@ -60,6 +80,9 @@ class _FitPulseAppState extends State<FitPulseApp> {
     if (widget.workoutViewModel == null) {
       _workoutVm.dispose();
     }
+    if (widget.nutritionViewModel == null) {
+      _nutritionVm.dispose();
+    }
     super.dispose();
   }
 
@@ -67,7 +90,9 @@ class _FitPulseAppState extends State<FitPulseApp> {
     final s = widget.authSession;
     final eligible = s?.accessState == AccessState.eligible;
     final guest = s == null || s.accessState == AccessState.guest;
-    _workoutVm.bindSession(uid: eligible ? s?.user?.uid : null, isGuest: guest);
+    final uid = eligible ? s?.user?.uid : null;
+    _workoutVm.bindSession(uid: uid, isGuest: guest);
+    _nutritionVm.bindSession(uid: uid, isGuest: guest);
   }
 
   @override
@@ -93,7 +118,10 @@ class _FitPulseAppState extends State<FitPulseApp> {
         ),
       ),
     );
-    Widget root = ChangeNotifierProvider.value(value: _workoutVm, child: app);
+    Widget root = ChangeNotifierProvider.value(
+      value: _nutritionVm,
+      child: ChangeNotifierProvider.value(value: _workoutVm, child: app),
+    );
     final firebase = widget.firebase;
     if (firebase != null) {
       root = ChangeNotifierProvider.value(value: firebase, child: root);
@@ -179,4 +207,45 @@ class _GuestOnlyWorkoutRepository implements WorkoutRepository {
     required String planId,
     required String planStatus,
   }) async {}
+}
+
+class _GuestOnlyNutritionRepository implements NutritionRepository {
+  @override
+  Stream<List<CustomFood>> watchCustomFoods(String uid) => const Stream.empty();
+  @override
+  Future<void> createCustomFood(String uid, CustomFood food) async {}
+  @override
+  Future<void> updateCustomFood(String uid, CustomFood food) async {}
+  @override
+  Future<void> deleteCustomFood(String uid, String foodId) async {}
+  @override
+  Stream<List<MealRecord>> watchMealRecords(String uid) =>
+      const Stream.empty();
+  @override
+  Future<void> createMealRecord(String uid, MealRecord meal) async {}
+  @override
+  Future<void> updateMealRecord(String uid, MealRecord meal) async {}
+  @override
+  Future<void> deleteMealRecord(String uid, String mealId) async {}
+  @override
+  Stream<List<MealPlan>> watchMealPlans(String uid) => const Stream.empty();
+  @override
+  Future<void> createMealPlan(String uid, MealPlan plan) async {}
+  @override
+  Future<void> updateMealPlan(String uid, MealPlan plan) async {}
+  @override
+  Future<void> deleteMealPlan(String uid, String mealPlanId) async {}
+  @override
+  Future<void> consumeMealPlan({
+    required String uid,
+    required MealRecord meal,
+    required String planId,
+  }) async {}
+  @override
+  Stream<List<FavouriteFood>> watchFavourites(String uid) =>
+      const Stream.empty();
+  @override
+  Future<void> addFavourite(String uid, FavouriteFood favourite) async {}
+  @override
+  Future<void> removeFavourite(String uid, String favouriteId) async {}
 }

@@ -7,6 +7,9 @@ abstract final class AppRoutes {
   static const workoutTemplates = '/workout-templates';
   static const workoutHistory = '/workout-history';
   static const foodLibrary = '/food-library';
+  static const mealPlanner = '/meal-planner';
+  static const favouriteFoods = '/favourite-foods';
+  static const nutritionHistory = '/nutrition-history';
 
   // Presentation only. Verification and profile setup are guarded.
   static const login = '/login';

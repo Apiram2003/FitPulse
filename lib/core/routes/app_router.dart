@@ -10,7 +10,10 @@ import '../../features/auth/views/email_verification_screen.dart';
 import '../../features/dashboard/views/main_navigation_screen.dart';
 import '../../features/legal/data/legal_documents.dart';
 import '../../features/legal/views/legal_document_screen.dart';
+import '../../features/nutrition/views/favourite_foods_screen.dart';
 import '../../features/nutrition/views/food_library_screen.dart';
+import '../../features/nutrition/views/meal_planner_screen.dart';
+import '../../features/nutrition/views/nutrition_history_screen.dart';
 import '../../features/settings/views/appearance_screen.dart';
 import '../../features/workout/views/exercise_library_screen.dart';
 import '../../features/workout/views/workout_history_screen.dart';
@@ -57,6 +60,9 @@ class AppRouter {
         name == AppRoutes.workoutTemplates ||
         name == AppRoutes.workoutHistory ||
         name == AppRoutes.foodLibrary ||
+        name == AppRoutes.mealPlanner ||
+        name == AppRoutes.favouriteFoods ||
+        name == AppRoutes.nutritionHistory ||
         name == AppRoutes.appearance ||
         AppRoutes.legal.contains(name) ||
         AppRoutes.auth.contains(name) ||
@@ -118,6 +124,12 @@ class AppRouter {
           return const WorkoutHistoryScreen();
         case AppRoutes.foodLibrary:
           return const FoodLibraryScreen();
+        case AppRoutes.mealPlanner:
+          return const MealPlannerScreen();
+        case AppRoutes.favouriteFoods:
+          return const FavouriteFoodsScreen();
+        case AppRoutes.nutritionHistory:
+          return const NutritionHistoryScreen();
         case AppRoutes.termsOfService:
           return const LegalDocumentScreen(
             document: LegalDocuments.termsOfService,

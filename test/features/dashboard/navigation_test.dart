@@ -46,7 +46,7 @@ void main() {
             [
               'Dashboard',
               'Workout plans',
-              'Meal records',
+              'Food Library',
               'Health records',
               'Profile',
             ][i],

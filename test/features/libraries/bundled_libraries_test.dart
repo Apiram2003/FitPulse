@@ -270,7 +270,7 @@ void main() {
 
         await t.tap(find.text('Nutrition'));
         await t.pumpAndSettle();
-        await t.tap(find.text('Open Food Library'));
+        await t.tap(find.text('Food Library'));
         await t.pump();
         await t.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 50)),

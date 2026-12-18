@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import '../../../core/data/firestore_helpers.dart';
 import '../models/custom_exercise.dart';
@@ -38,6 +39,8 @@ class FirestoreWorkoutRepository implements WorkoutRepository {
     : _firestoreOverride = firestore;
 
   final FirebaseFirestore? _firestoreOverride;
+  bool get _hasFirestore =>
+      _firestoreOverride != null || Firebase.apps.isNotEmpty;
   FirebaseFirestore get _firestore =>
       _firestoreOverride ?? FirebaseFirestore.instance;
 
@@ -52,6 +55,7 @@ class FirestoreWorkoutRepository implements WorkoutRepository {
 
   @override
   Stream<List<CustomExercise>> watchCustomExercises(String uid) {
+    if (!_hasFirestore) return Stream.value(const []);
     return _exercisesCol(uid)
         .orderBy('name')
         .snapshots(includeMetadataChanges: true)
@@ -91,6 +95,7 @@ class FirestoreWorkoutRepository implements WorkoutRepository {
 
   @override
   Stream<List<WorkoutPlan>> watchWorkoutPlans(String uid) {
+    if (!_hasFirestore) return Stream.value(const []);
     return _plansCol(uid)
         .orderBy('scheduledDate')
         .snapshots(includeMetadataChanges: true)
@@ -126,6 +131,7 @@ class FirestoreWorkoutRepository implements WorkoutRepository {
 
   @override
   Stream<List<WorkoutSession>> watchWorkoutSessions(String uid) {
+    if (!_hasFirestore) return Stream.value(const []);
     return _sessionsCol(uid)
         .orderBy('startedAt', descending: true)
         .snapshots(includeMetadataChanges: true)

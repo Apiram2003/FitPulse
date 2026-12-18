@@ -268,3 +268,34 @@ ViewModel, UI screens, `workout_module_test.dart`, `tool/android_workout_e2e.ps1
 and documentation, and diagnosed/fixed dialog controller disposal, lazy
 `FirestoreWorkoutRepository` binding before async Firebase initialization, and
 scroll/timer automation selectors, verified against actual tool outputs.
+
+For M07.3 (**Complete**), following owner approval of M07.2, Google
+Antigravity implemented the complete Nutrition Management module using MVVM,
+Repository Pattern, Provider, and Material 3:
+- `NutritionCalculator` and typed models (`CustomFood`, `MealFoodItem`,
+  `MealRecord`, `MealPlan`, `FavouriteFood`) aligned with `custom_foods`,
+  `meal_records`, `meal_plans`, and `favourite_foods` Firestore contracts,
+  preserving historical meal snapshots and unavailable (`null`) fibre.
+- `NutritionRepository` and `FirestoreNutritionRepository` with lazy
+  `FirebaseFirestore` resolution, `includeMetadataChanges: true` sync metadata,
+  2-second offline write fallback for local persistence, and atomic `WriteBatch`
+  `consumeMealPlan` with deterministic `meal_from_<mealPlanId>` IDs.
+- `NutritionViewModel` with `bindSession`, `SubscriptionBag` cleanup, daily and
+  7-day aggregations, and duplicate-consumption guards.
+- Functional `NutritionDashboardTab`, enhanced `FoodLibraryScreen` (54 bundled
+  foods + custom food CRUD + favourites), `MealRecordEditorScreen`,
+  `MealPlannerScreen`, `FavouriteFoodsScreen`, and `NutritionHistoryScreen`,
+  with `GuestAccessDialog` restrictions and `TickerMode` optimization in
+  `MainNavigationScreen`.
+- Verified **0** analysis issues, **156/156** Flutter tests, **29/29**
+  Firestore security blocks (**186** assertions), **2/2** Auth+Firestore
+  emulator tests, **8/8** Android E2E Nutrition scenarios (`tool/android_nutrition_e2e.ps1`)
+  with Firestore Emulator document verification on `emulator-5554`, and restored
+  the normal `fitpulse-apiram` debug APK and Light mode. Documented in
+  `docs/development/nutrition_management.md`; evidence saved under
+  `%USERPROFILE%\Documents\FitPulse-evidence\M07.3\`.
+AI contribution: Google Antigravity implemented the Nutrition models,
+calculator, repository, ViewModel, UI screens, `nutrition_module_test.dart`,
+`tool/android_nutrition_e2e.ps1`, and documentation, and diagnosed/fixed
+off-screen `IndexedStack` ticker animation timeouts, narrow-screen `Wrap`
+layouts, and offline write unblocking, verified against actual tool outputs.

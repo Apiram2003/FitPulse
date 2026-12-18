@@ -2,14 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_dimensions.dart';
+import '../../../core/routes/app_routes.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/confirmation_dialog.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../../core/widgets/error_state_widget.dart';
+import '../../../core/widgets/guest_access_dialog.dart';
 import '../../../core/widgets/loading_state_widget.dart';
+import '../models/custom_food.dart';
 import '../models/food_item.dart';
 import '../repositories/food_library_repository.dart';
 import '../viewmodels/food_library_viewmodel.dart';
+import '../viewmodels/nutrition_viewmodel.dart';
 
 /// Offline-capable Food Library browser with gram-based nutrition calculator.
 class FoodLibraryScreen extends StatefulWidget {
@@ -56,13 +61,75 @@ class _FoodLibraryScreenState extends State<FoodLibraryScreen> {
     );
   }
 
+  Future<void> _requireAuthThen(
+    BuildContext context,
+    NutritionViewModel nutritionVm,
+    Future<void> Function() action,
+  ) async {
+    if (nutritionVm.isGuest) {
+      final choice = await GuestAccessDialog.show(context);
+      if (!context.mounted) return;
+      if (choice == GuestChoice.signIn) {
+        await Navigator.of(context).pushNamed(AppRoutes.login);
+      } else if (choice == GuestChoice.createAccount) {
+        await Navigator.of(context).pushNamed(AppRoutes.registration);
+      }
+      return;
+    }
+    await action();
+  }
+
+  Future<void> _openCustomFoodEditor(
+    BuildContext context,
+    NutritionViewModel nutritionVm, {
+    CustomFood? existing,
+  }) async {
+    await _requireAuthThen(context, nutritionVm, () async {
+      await showDialog<void>(
+        context: context,
+        builder: (_) => _CustomFoodDialog(
+          nutritionVm: nutritionVm,
+          existing: existing,
+          formatLabel: _formatLabel,
+        ),
+      );
+    });
+  }
+
+  Future<void> _deleteCustomFood(
+    BuildContext context,
+    NutritionViewModel nutritionVm,
+    CustomFood item,
+  ) async {
+    final ok = await ConfirmationDialog(
+      title: 'Delete custom food?',
+      message:
+          'Delete "${item.foodName}"? Historical meal records keep their saved nutrition snapshots.',
+      confirmLabel: 'Delete',
+      destructive: true,
+    ).show(context);
+    if (!ok || !context.mounted) return;
+    await nutritionVm.deleteCustomFood(item.foodId);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final nutritionVm = context.watch<NutritionViewModel?>();
     return ChangeNotifierProvider.value(
       value: _vm,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Food Library')),
+        appBar: AppBar(
+          title: const Text('Food Library'),
+          actions: [
+            if (nutritionVm != null)
+              IconButton(
+                tooltip: 'Add Custom Food',
+                icon: const Icon(Icons.add),
+                onPressed: () => _openCustomFoodEditor(context, nutritionVm),
+              ),
+          ],
+        ),
         body: Consumer<FoodLibraryViewModel>(
           builder: (context, vm, _) {
             if (vm.isLoading) {
@@ -192,32 +259,182 @@ class _FoodLibraryScreenState extends State<FoodLibraryScreen> {
                             ),
                           ),
                         )
-                      : ListView.separated(
+                      : ListView.builder(
                           padding: const EdgeInsets.all(
                             AppDimensions.screenPadding,
                           ),
-                          itemCount: vm.foods.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: AppDimensions.space12),
+                          itemCount:
+                              vm.foods.length +
+                              (nutritionVm != null &&
+                                      !nutritionVm.isGuest &&
+                                      nutritionVm.customFoods.isNotEmpty
+                                  ? nutritionVm.customFoods.length + 1
+                                  : 0),
                           itemBuilder: (context, index) {
-                            final item = vm.foods[index];
-                            return AppCard(
-                              onTap: () => _showFoodDetails(context, item),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item.foodName,
-                                    style: theme.textTheme.titleMedium,
+                            final customCount =
+                                nutritionVm != null &&
+                                    !nutritionVm.isGuest &&
+                                    nutritionVm.customFoods.isNotEmpty
+                                ? nutritionVm.customFoods.length + 1
+                                : 0;
+                            if (customCount > 0 && index == 0) {
+                              return Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: AppDimensions.space8,
+                                ),
+                                child: Text(
+                                  'Custom Foods',
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                              );
+                            }
+                            if (customCount > 0 && index < customCount) {
+                              final custom =
+                                  nutritionVm!.customFoods[index - 1];
+                              final foodItem = custom.toFoodItem();
+                              final isFav = nutritionVm.isFavourite(
+                                foodSource: 'custom',
+                                foodId: custom.foodId,
+                              );
+                              return Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: AppDimensions.space12,
+                                ),
+                                child: AppCard(
+                                  onTap: () =>
+                                      _showFoodDetails(context, foodItem),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              custom.foodName,
+                                              style:
+                                                  theme.textTheme.titleMedium,
+                                            ),
+                                            const SizedBox(
+                                              height: AppDimensions.space4,
+                                            ),
+                                            Text(
+                                              '${custom.caloriesPer100g.toStringAsFixed(0)} kcal / 100 g · ${_formatLabel(custom.origin)} · Custom',
+                                              style: theme.textTheme.bodyMedium!
+                                                  .copyWith(
+                                                    color: theme
+                                                        .colorScheme
+                                                        .onSurfaceVariant,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      IconButton(
+                                        tooltip: isFav
+                                            ? 'Remove favourite'
+                                            : 'Add favourite',
+                                        icon: Icon(
+                                          isFav
+                                              ? Icons.favorite
+                                              : Icons.favorite_border,
+                                          color: isFav
+                                              ? theme.colorScheme.error
+                                              : null,
+                                        ),
+                                        onPressed: () =>
+                                            nutritionVm.toggleFavourite(
+                                              foodSource: 'custom',
+                                              foodId: custom.foodId,
+                                            ),
+                                      ),
+                                      IconButton(
+                                        tooltip: 'Edit custom food',
+                                        icon: const Icon(Icons.edit_outlined),
+                                        onPressed: () => _openCustomFoodEditor(
+                                          context,
+                                          nutritionVm,
+                                          existing: custom,
+                                        ),
+                                      ),
+                                      IconButton(
+                                        tooltip: 'Delete custom food',
+                                        icon: const Icon(Icons.delete_outline),
+                                        onPressed: () => _deleteCustomFood(
+                                          context,
+                                          nutritionVm,
+                                          custom,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(height: AppDimensions.space4),
-                                  Text(
-                                    '${item.caloriesPer100g.toStringAsFixed(0)} kcal / 100 g · ${_formatLabel(item.origin)} · ${_formatLabel(item.category)}',
-                                    style: theme.textTheme.bodyMedium!.copyWith(
-                                      color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              );
+                            }
+                            final item = vm.foods[index - customCount];
+                            final isFav =
+                                nutritionVm != null &&
+                                !nutritionVm.isGuest &&
+                                nutritionVm.isFavourite(
+                                  foodSource: 'bundled',
+                                  foodId: item.foodId,
+                                );
+                            return Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppDimensions.space12,
+                              ),
+                              child: AppCard(
+                                onTap: () => _showFoodDetails(context, item),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            item.foodName,
+                                            style: theme.textTheme.titleMedium,
+                                          ),
+                                          const SizedBox(
+                                            height: AppDimensions.space4,
+                                          ),
+                                          Text(
+                                            '${item.caloriesPer100g.toStringAsFixed(0)} kcal / 100 g · ${_formatLabel(item.origin)} · ${_formatLabel(item.category)}',
+                                            style: theme.textTheme.bodyMedium!
+                                                .copyWith(
+                                                  color: theme
+                                                      .colorScheme
+                                                      .onSurfaceVariant,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                    if (nutritionVm != null)
+                                      IconButton(
+                                        tooltip: isFav
+                                            ? 'Remove favourite'
+                                            : 'Add favourite',
+                                        icon: Icon(
+                                          isFav
+                                              ? Icons.favorite
+                                              : Icons.favorite_border,
+                                          color: isFav
+                                              ? theme.colorScheme.error
+                                              : null,
+                                        ),
+                                        onPressed: () => _requireAuthThen(
+                                          context,
+                                          nutritionVm,
+                                          () => nutritionVm.toggleFavourite(
+                                            foodSource: 'bundled',
+                                            foodId: item.foodId,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
                             );
                           },
@@ -379,6 +596,255 @@ class _FoodDetailSheetState extends State<_FoodDetailSheet> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _CustomFoodDialog extends StatefulWidget {
+  const _CustomFoodDialog({
+    required this.nutritionVm,
+    required this.formatLabel,
+    this.existing,
+  });
+
+  final NutritionViewModel nutritionVm;
+  final String Function(String) formatLabel;
+  final CustomFood? existing;
+
+  @override
+  State<_CustomFoodDialog> createState() => _CustomFoodDialogState();
+}
+
+class _CustomFoodDialogState extends State<_CustomFoodDialog> {
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _kcalCtrl;
+  late final TextEditingController _proteinCtrl;
+  late final TextEditingController _carbsCtrl;
+  late final TextEditingController _fatCtrl;
+  late final TextEditingController _fibreCtrl;
+  late final TextEditingController _servingLabelCtrl;
+  late final TextEditingController _servingGramsCtrl;
+  late final TextEditingController _sourceCtrl;
+  late String _category;
+  late String _origin;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    final e = widget.existing;
+    _nameCtrl = TextEditingController(text: e?.foodName ?? '');
+    _kcalCtrl = TextEditingController(
+      text: e == null ? '' : e.caloriesPer100g.toString(),
+    );
+    _proteinCtrl = TextEditingController(
+      text: e == null ? '' : e.proteinPer100g.toString(),
+    );
+    _carbsCtrl = TextEditingController(
+      text: e == null ? '' : e.carbohydratesPer100g.toString(),
+    );
+    _fatCtrl = TextEditingController(
+      text: e == null ? '' : e.fatPer100g.toString(),
+    );
+    _fibreCtrl = TextEditingController(
+      text: e?.fibrePer100g == null ? '' : e!.fibrePer100g.toString(),
+    );
+    final firstServing = (e != null && e.servingSizes.isNotEmpty)
+        ? e.servingSizes.first
+        : null;
+    _servingLabelCtrl = TextEditingController(
+      text: firstServing?.label ?? '1 serving',
+    );
+    _servingGramsCtrl = TextEditingController(
+      text: firstServing == null ? '100' : firstServing.grams.toString(),
+    );
+    _sourceCtrl = TextEditingController(
+      text: e?.nutritionSource ?? 'User Custom Label',
+    );
+    _category = (e != null && CustomFood.allowedCategories.contains(e.category))
+        ? e.category
+        : 'mixed_meals';
+    _origin = (e != null && CustomFood.allowedOrigins.contains(e.origin))
+        ? e.origin
+        : 'custom';
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _kcalCtrl.dispose();
+    _proteinCtrl.dispose();
+    _carbsCtrl.dispose();
+    _fatCtrl.dispose();
+    _fibreCtrl.dispose();
+    _servingLabelCtrl.dispose();
+    _servingGramsCtrl.dispose();
+    _sourceCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(
+        widget.existing == null ? 'New Custom Food' : 'Edit Custom Food',
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _nameCtrl,
+              decoration: const InputDecoration(labelText: 'Food name'),
+            ),
+            const SizedBox(height: AppDimensions.space8),
+            DropdownButtonFormField<String>(
+              initialValue: _category,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Category'),
+              items: [
+                for (final c in CustomFood.allowedCategories)
+                  DropdownMenuItem(
+                    value: c,
+                    child: Text(widget.formatLabel(c)),
+                  ),
+              ],
+              onChanged: (v) {
+                if (v != null) setState(() => _category = v);
+              },
+            ),
+            const SizedBox(height: AppDimensions.space8),
+            DropdownButtonFormField<String>(
+              initialValue: _origin,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Origin'),
+              items: [
+                for (final o in CustomFood.allowedOrigins)
+                  DropdownMenuItem(
+                    value: o,
+                    child: Text(widget.formatLabel(o)),
+                  ),
+              ],
+              onChanged: (v) {
+                if (v != null) setState(() => _origin = v);
+              },
+            ),
+            const SizedBox(height: AppDimensions.space8),
+            TextField(
+              controller: _kcalCtrl,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                labelText: 'Calories per 100 g (kcal)',
+              ),
+            ),
+            const SizedBox(height: AppDimensions.space8),
+            TextField(
+              controller: _proteinCtrl,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(labelText: 'Protein per 100 g'),
+            ),
+            const SizedBox(height: AppDimensions.space8),
+            TextField(
+              controller: _carbsCtrl,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                labelText: 'Carbohydrates per 100 g',
+              ),
+            ),
+            const SizedBox(height: AppDimensions.space8),
+            TextField(
+              controller: _fatCtrl,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(labelText: 'Fat per 100 g'),
+            ),
+            const SizedBox(height: AppDimensions.space8),
+            TextField(
+              controller: _fibreCtrl,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                labelText: 'Fibre per 100 g (optional)',
+              ),
+            ),
+            const SizedBox(height: AppDimensions.space8),
+            TextField(
+              controller: _servingLabelCtrl,
+              decoration: const InputDecoration(labelText: 'Serving label'),
+            ),
+            const SizedBox(height: AppDimensions.space8),
+            TextField(
+              controller: _servingGramsCtrl,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(labelText: 'Serving grams'),
+            ),
+            const SizedBox(height: AppDimensions.space8),
+            TextField(
+              controller: _sourceCtrl,
+              decoration: const InputDecoration(labelText: 'Nutrition source'),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: AppDimensions.space8),
+              Text(
+                _error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () async {
+            try {
+              final kcal = double.parse(_kcalCtrl.text.trim());
+              final protein = double.parse(_proteinCtrl.text.trim());
+              final carbs = double.parse(_carbsCtrl.text.trim());
+              final fat = double.parse(_fatCtrl.text.trim());
+              final rawFibre = _fibreCtrl.text.trim();
+              final fibre = rawFibre.isEmpty ? null : double.parse(rawFibre);
+              final sGrams = double.parse(_servingGramsCtrl.text.trim());
+              final serving = FoodServingSize.fromJson({
+                'label': _servingLabelCtrl.text,
+                'grams': sGrams,
+              });
+              await widget.nutritionVm.saveCustomFood(
+                existingId: widget.existing?.foodId,
+                foodName: _nameCtrl.text,
+                category: _category,
+                origin: _origin,
+                caloriesPer100g: kcal,
+                proteinPer100g: protein,
+                carbohydratesPer100g: carbs,
+                fatPer100g: fat,
+                fibrePer100g: fibre,
+                servingSizes: [serving],
+                nutritionSource: _sourceCtrl.text,
+              );
+              if (context.mounted) Navigator.of(context).pop();
+            } catch (e) {
+              setState(
+                () => _error = widget.nutritionVm.errorMessage ?? e.toString(),
+              );
+            }
+          },
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }
