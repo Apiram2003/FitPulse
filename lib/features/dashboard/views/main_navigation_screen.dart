@@ -5,6 +5,7 @@ import '../../../core/constants/app_dimensions.dart';
 import '../../../core/routes/route_guard.dart';
 import '../../../core/widgets/empty_state_widget.dart';
 import '../../auth/viewmodels/auth_session_controller.dart';
+import '../../health/views/health_dashboard_tab.dart';
 import '../../nutrition/views/nutrition_dashboard_tab.dart';
 import '../../settings/views/more_screen.dart';
 import '../../workout/views/workout_dashboard_tab.dart';
@@ -48,16 +49,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     ),
     const WorkoutDashboardTab(),
     const NutritionDashboardTab(),
-    Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppDimensions.screenPadding),
-        child: EmptyStateWidget(
-          icon: tabs[3].$2,
-          title: tabs[3].$4,
-          description: 'This section is still in development.',
-        ),
-      ),
-    ),
+    const HealthDashboardTab(),
     MoreScreen(access: widget.access, onExit: widget.onExit),
   ];
   void select(int next) {

@@ -299,3 +299,32 @@ calculator, repository, ViewModel, UI screens, `nutrition_module_test.dart`,
 `tool/android_nutrition_e2e.ps1`, and documentation, and diagnosed/fixed
 off-screen `IndexedStack` ticker animation timeouts, narrow-screen `Wrap`
 layouts, and offline write unblocking, verified against actual tool outputs.
+
+For M07.4 (**Complete**), following owner approval of M07.3, Google
+Antigravity implemented Weight Tracking and BMI Management using MVVM,
+Repository Pattern, Provider, and Material 3:
+- `BmiCalculator`, `WeightProgressCalculator`, and `WeightRecord` aligned with
+  `users/{uid}/weight_records/{recordId}` (`recordId`, `weightKg`,
+  `heightCmSnapshot`, `recordedAt`, `recordDate`, `notes`, `createdAt`,
+  `updatedAt`) and `users/{uid}.heightCm`.
+- `WeightRepository` / `FirestoreWeightRepository` with lazy
+  `FirebaseFirestore` resolution, `includeMetadataChanges: true` sync metadata,
+  and 2-second offline fallback with `onAsyncWriteError` forwarding; plus
+  `ProfileRepository.updateHeightCm` and `AuthSessionController.updateProfileHeight`.
+- `WeightViewModel` with `bindSession`, `SubscriptionBag` cleanup, stale-UID
+  guards, and historical BMI snapshot preservation across height updates.
+- `HealthDashboardTab`, `WeightTrendChart` (`CustomPainter`),
+  `BmiCalculatorScreen` (available to Guest and Authenticated users), and
+  `WeightHistoryScreen`, with `GuestAccessDialog` restrictions and
+  `ConfirmationDialog` delete confirmation.
+- Verified **0** analysis issues, **164/164** Flutter tests, **29/29**
+  Firestore security blocks (**186** assertions), **2/2** Auth+Firestore
+  emulator tests, **6/6** Android E2E Weight & BMI scenarios (`tool/android_weight_e2e.ps1`)
+  with Firestore document verification on `emulator-5554`, and restored the
+  normal `fitpulse-apiram` debug APK and Light mode. Documented in
+  `docs/development/weight_and_bmi.md`; evidence saved under
+  `%USERPROFILE%\Documents\FitPulse-evidence\M07.4\`.
+AI contribution: Google Antigravity implemented the Weight & BMI models,
+repository, ViewModel, UI screens/chart, `weight_bmi_module_test.dart`,
+`tool/android_weight_e2e.ps1`, and documentation, verified against actual
+tool outputs.

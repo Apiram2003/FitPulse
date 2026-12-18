@@ -8,6 +8,8 @@ import '../../features/auth/views/forgot_password_screen.dart';
 import '../../features/auth/views/profile_setup_screen.dart';
 import '../../features/auth/views/email_verification_screen.dart';
 import '../../features/dashboard/views/main_navigation_screen.dart';
+import '../../features/health/views/bmi_calculator_screen.dart';
+import '../../features/health/views/weight_history_screen.dart';
 import '../../features/legal/data/legal_documents.dart';
 import '../../features/legal/views/legal_document_screen.dart';
 import '../../features/nutrition/views/favourite_foods_screen.dart';
@@ -63,6 +65,8 @@ class AppRouter {
         name == AppRoutes.mealPlanner ||
         name == AppRoutes.favouriteFoods ||
         name == AppRoutes.nutritionHistory ||
+        name == AppRoutes.bmiCalculator ||
+        name == AppRoutes.weightHistory ||
         name == AppRoutes.appearance ||
         AppRoutes.legal.contains(name) ||
         AppRoutes.auth.contains(name) ||
@@ -130,6 +134,10 @@ class AppRouter {
           return const FavouriteFoodsScreen();
         case AppRoutes.nutritionHistory:
           return const NutritionHistoryScreen();
+        case AppRoutes.bmiCalculator:
+          return const BmiCalculatorScreen();
+        case AppRoutes.weightHistory:
+          return const WeightHistoryScreen();
         case AppRoutes.termsOfService:
           return const LegalDocumentScreen(
             document: LegalDocuments.termsOfService,

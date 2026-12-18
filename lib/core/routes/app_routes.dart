@@ -10,6 +10,8 @@ abstract final class AppRoutes {
   static const mealPlanner = '/meal-planner';
   static const favouriteFoods = '/favourite-foods';
   static const nutritionHistory = '/nutrition-history';
+  static const bmiCalculator = '/bmi-calculator';
+  static const weightHistory = '/weight-history';
 
   // Presentation only. Verification and profile setup are guarded.
   static const login = '/login';

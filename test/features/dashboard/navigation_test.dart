@@ -47,7 +47,7 @@ void main() {
               'Dashboard',
               'Workout plans',
               'Food Library',
-              'Health records',
+              'BMI Calculator',
               'Profile',
             ][i],
           ),

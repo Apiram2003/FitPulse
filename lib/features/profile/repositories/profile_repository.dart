@@ -19,6 +19,8 @@ abstract interface class ProfileRepository {
     required double weightKg,
     required DateTime recordedAt,
   });
+
+  Future<void> updateHeightCm(String uid, double heightCm);
 }
 
 class FirestoreProfileRepository implements ProfileRepository {
@@ -148,6 +150,23 @@ class FirestoreProfileRepository implements ProfileRepository {
       );
     } catch (_) {
       throw const ProfileFailure('Unable to save your profile right now.');
+    }
+  }
+
+  @override
+  Future<void> updateHeightCm(String uid, double heightCm) async {
+    try {
+      await _db.collection('users').doc(uid).update({
+        'heightCm': heightCm,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    } on FirebaseException catch (e) {
+      throw ProfileFailure(
+        _mapFirestoreError(e.code),
+        isPermissionDenied: e.code == 'permission-denied',
+      );
+    } catch (_) {
+      throw const ProfileFailure('Unable to update height right now.');
     }
   }
 

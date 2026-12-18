@@ -622,4 +622,31 @@ class AuthSessionController extends ChangeNotifier {
       // Local session is already cleared; ignore remote signOut errors.
     }
   }
+
+  Future<void> updateProfileHeight(double heightCm) async {
+    final uid = _user?.uid;
+    final repo = _profileRepo;
+    final current = _profile;
+    if (uid == null || repo == null || current == null) {
+      throw StateError('Signed-in completed profile is required.');
+    }
+    await repo.updateHeightCm(uid, heightCm);
+    _profile = UserProfile(
+      uid: current.uid,
+      fullName: current.fullName,
+      email: current.email,
+      dateOfBirth: current.dateOfBirth,
+      gender: current.gender,
+      heightCm: heightCm,
+      fitnessObjective: current.fitnessObjective,
+      experienceLevel: current.experienceLevel,
+      activityLevel: current.activityLevel,
+      workoutLocation: current.workoutLocation,
+      preferredWorkoutDays: current.preferredWorkoutDays,
+      preferredWorkoutTime: current.preferredWorkoutTime,
+      profileCompleted: current.profileCompleted,
+      termsVersion: current.termsVersion,
+    );
+    notifyListeners();
+  }
 }

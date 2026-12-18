@@ -7,6 +7,9 @@ import 'core/routes/route_guard.dart';
 import 'core/services/firebase_initialisation_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/viewmodels/auth_session_controller.dart';
+import 'features/health/models/weight_record.dart';
+import 'features/health/repositories/weight_repository.dart';
+import 'features/health/viewmodels/weight_viewmodel.dart';
 import 'features/nutrition/models/custom_food.dart';
 import 'features/nutrition/models/favourite_food.dart';
 import 'features/nutrition/models/meal_plan.dart';
@@ -31,12 +34,14 @@ class FitPulseApp extends StatefulWidget {
     this.authSession,
     this.workoutViewModel,
     this.nutritionViewModel,
+    this.weightViewModel,
   });
   final FirebaseInitialisationService? firebase;
   final ThemeViewModel? initializedTheme;
   final AuthSessionController? authSession;
   final WorkoutViewModel? workoutViewModel;
   final NutritionViewModel? nutritionViewModel;
+  final WeightViewModel? weightViewModel;
 
   @override
   State<FitPulseApp> createState() => _FitPulseAppState();
@@ -62,6 +67,14 @@ class _FitPulseAppState extends State<FitPulseApp> {
             : _GuestOnlyNutritionRepository(),
         libraryRepository: AssetFoodLibraryRepository(),
       );
+  late final WeightViewModel _weightVm =
+      widget.weightViewModel ??
+      WeightViewModel(
+        weightRepository:
+            (widget.firebase != null || Firebase.apps.isNotEmpty)
+            ? FirestoreWeightRepository()
+            : _GuestOnlyWeightRepository(),
+      );
 
   @override
   void initState() {
@@ -69,7 +82,8 @@ class _FitPulseAppState extends State<FitPulseApp> {
     widget.authSession?.addListener(_syncWorkoutSession);
     if (widget.authSession != null ||
         widget.workoutViewModel != null ||
-        widget.nutritionViewModel != null) {
+        widget.nutritionViewModel != null ||
+        widget.weightViewModel != null) {
       Future.microtask(_syncWorkoutSession);
     }
   }
@@ -83,6 +97,9 @@ class _FitPulseAppState extends State<FitPulseApp> {
     if (widget.nutritionViewModel == null) {
       _nutritionVm.dispose();
     }
+    if (widget.weightViewModel == null) {
+      _weightVm.dispose();
+    }
     super.dispose();
   }
 
@@ -93,6 +110,11 @@ class _FitPulseAppState extends State<FitPulseApp> {
     final uid = eligible ? s?.user?.uid : null;
     _workoutVm.bindSession(uid: uid, isGuest: guest);
     _nutritionVm.bindSession(uid: uid, isGuest: guest);
+    _weightVm.bindSession(
+      uid: uid,
+      isGuest: guest,
+      profileHeightCm: eligible ? s?.profile?.heightCm : null,
+    );
   }
 
   @override
@@ -119,8 +141,11 @@ class _FitPulseAppState extends State<FitPulseApp> {
       ),
     );
     Widget root = ChangeNotifierProvider.value(
-      value: _nutritionVm,
-      child: ChangeNotifierProvider.value(value: _workoutVm, child: app),
+      value: _weightVm,
+      child: ChangeNotifierProvider.value(
+        value: _nutritionVm,
+        child: ChangeNotifierProvider.value(value: _workoutVm, child: app),
+      ),
     );
     final firebase = widget.firebase;
     if (firebase != null) {
@@ -248,4 +273,16 @@ class _GuestOnlyNutritionRepository implements NutritionRepository {
   Future<void> addFavourite(String uid, FavouriteFood favourite) async {}
   @override
   Future<void> removeFavourite(String uid, String favouriteId) async {}
+}
+
+class _GuestOnlyWeightRepository implements WeightRepository {
+  @override
+  Stream<List<WeightRecord>> watchWeightRecords(String uid) =>
+      const Stream.empty();
+  @override
+  Future<void> createWeightRecord(String uid, WeightRecord record) async {}
+  @override
+  Future<void> updateWeightRecord(String uid, WeightRecord record) async {}
+  @override
+  Future<void> deleteWeightRecord(String uid, String recordId) async {}
 }

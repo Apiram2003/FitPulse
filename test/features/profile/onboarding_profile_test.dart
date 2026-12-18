@@ -66,6 +66,29 @@ class _FakeProfileRepo implements ProfileRepository {
     stored = profile;
     return profile;
   }
+
+  @override
+  Future<void> updateHeightCm(String uid, double heightCm) async {
+    final s = stored;
+    if (s != null) {
+      stored = UserProfile(
+        uid: s.uid,
+        fullName: s.fullName,
+        email: s.email,
+        dateOfBirth: s.dateOfBirth,
+        gender: s.gender,
+        heightCm: heightCm,
+        fitnessObjective: s.fitnessObjective,
+        experienceLevel: s.experienceLevel,
+        activityLevel: s.activityLevel,
+        workoutLocation: s.workoutLocation,
+        preferredWorkoutDays: s.preferredWorkoutDays,
+        preferredWorkoutTime: s.preferredWorkoutTime,
+        profileCompleted: s.profileCompleted,
+        termsVersion: s.termsVersion,
+      );
+    }
+  }
 }
 
 Future<FirebaseInitialisationService> _readyFirebase() async {
