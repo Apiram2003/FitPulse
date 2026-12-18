@@ -15,6 +15,7 @@ import '../../health/viewmodels/sleep_viewmodel.dart';
 import '../../health/viewmodels/water_viewmodel.dart';
 import '../../health/viewmodels/weight_viewmodel.dart';
 import '../../nutrition/viewmodels/nutrition_viewmodel.dart';
+import '../../settings/viewmodels/settings_viewmodel.dart';
 import '../../workout/viewmodels/workout_viewmodel.dart';
 import '../models/analytics_models.dart';
 import '../widgets/analytics_bar_chart.dart';
@@ -33,8 +34,23 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   AnalyticsDateRange _range = AnalyticsDateRange.fromPeriod(
     AnalyticsPeriod.days7,
   );
+  bool _initializedPeriod = false;
   GoalCategory? _goalCategoryFilter;
   String? _rangeError;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initializedPeriod) {
+      _initializedPeriod = true;
+      final settingsVm = context.read<SettingsViewModel?>();
+      if (settingsVm != null) {
+        _range = AnalyticsDateRange.fromPeriod(
+          settingsVm.defaultAnalyticsPeriodEnum,
+        );
+      }
+    }
+  }
 
   Future<void> _pickCustomRange() async {
     final now = DateTime.now();

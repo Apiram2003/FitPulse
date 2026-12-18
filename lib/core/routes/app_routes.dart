@@ -19,6 +19,9 @@ abstract final class AppRoutes {
   static const goals = '/goals';
   static const goalHistory = '/goal-history';
   static const analytics = '/analytics';
+  static const settings = '/settings';
+  static const profile = '/profile';
+  static const accountSecurity = '/account-security';
 
   // Presentation only. Verification and profile setup are guarded.
   static const login = '/login';
@@ -40,14 +43,12 @@ abstract final class AppRoutes {
   static const privacyPolicy = '/privacy-policy';
   static const legal = {termsOfService, privacyPolicy};
   static const personal = {
-    '/profile': 'Profile',
+    profile: 'Profile',
     '/reports': 'PDF Reports',
     '/sync': 'Sync Centre',
     '/reminders': 'Notifications and Reminders',
   };
   static const unavailable = {
-    help: 'Help and Support',
-    about: 'About FitPulse',
     ...personal,
   };
 }

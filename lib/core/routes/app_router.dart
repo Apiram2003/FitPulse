@@ -23,7 +23,12 @@ import '../../features/nutrition/views/favourite_foods_screen.dart';
 import '../../features/nutrition/views/food_library_screen.dart';
 import '../../features/nutrition/views/meal_planner_screen.dart';
 import '../../features/nutrition/views/nutrition_history_screen.dart';
+import '../../features/profile/views/account_security_screen.dart';
+import '../../features/profile/views/my_profile_screen.dart';
+import '../../features/settings/views/about_screen.dart';
 import '../../features/settings/views/appearance_screen.dart';
+import '../../features/settings/views/application_settings_screen.dart';
+import '../../features/settings/views/help_centre_screen.dart';
 import '../../features/workout/views/exercise_library_screen.dart';
 import '../../features/workout/views/workout_history_screen.dart';
 import '../../features/workout/views/workout_templates_screen.dart';
@@ -81,6 +86,11 @@ class AppRouter {
         name == AppRoutes.goals ||
         name == AppRoutes.goalHistory ||
         name == AppRoutes.analytics ||
+        name == AppRoutes.settings ||
+        name == AppRoutes.profile ||
+        name == AppRoutes.accountSecurity ||
+        name == AppRoutes.help ||
+        name == AppRoutes.about ||
         name == AppRoutes.appearance ||
         AppRoutes.legal.contains(name) ||
         AppRoutes.auth.contains(name) ||
@@ -166,6 +176,16 @@ class AppRouter {
           return const GoalHistoryScreen();
         case AppRoutes.analytics:
           return AnalyticsScreen(isGuestOverride: access == AccessState.guest);
+        case AppRoutes.settings:
+          return const ApplicationSettingsScreen();
+        case AppRoutes.profile:
+          return const MyProfileScreen();
+        case AppRoutes.accountSecurity:
+          return const AccountSecurityScreen();
+        case AppRoutes.help:
+          return const HelpCentreScreen();
+        case AppRoutes.about:
+          return const AboutScreen();
         case AppRoutes.termsOfService:
           return const LegalDocumentScreen(
             document: LegalDocuments.termsOfService,

@@ -27,56 +27,93 @@ class MoreScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = {
-      AppRoutes.goals: 'Fitness Goals',
-      AppRoutes.analytics: 'Analytics',
-      ...AppRoutes.personal,
-      AppRoutes.appearance: 'Appearance',
-      AppRoutes.termsOfService: 'Terms of Service',
-      AppRoutes.privacyPolicy: 'Privacy Policy',
-      AppRoutes.help: 'Help and Support',
-      AppRoutes.about: 'About FitPulse',
+    final theme = Theme.of(context);
+    final sections = <String, Map<String, String>>{
+      'Personal': {
+        AppRoutes.profile: 'Profile',
+        AppRoutes.goals: 'Fitness Goals',
+        AppRoutes.analytics: 'Analytics',
+        '/reports': 'Progress Reports',
+      },
+      'Preferences': {
+        AppRoutes.appearance: 'Appearance',
+        AppRoutes.settings: 'Application Settings',
+        '/reminders': 'Notifications',
+        '/sync': 'Sync Centre',
+      },
+      'Support and Information': {
+        AppRoutes.help: 'Help Centre',
+        AppRoutes.privacyPolicy: 'Privacy Policy',
+        AppRoutes.termsOfService: 'Terms of Service',
+        AppRoutes.about: 'About FitPulse',
+      },
+      'Account': {
+        AppRoutes.accountSecurity: 'Account Security',
+      },
+    };
+    const implemented = {
+      AppRoutes.profile,
+      AppRoutes.goals,
+      AppRoutes.analytics,
+      AppRoutes.appearance,
+      AppRoutes.settings,
+      AppRoutes.help,
+      AppRoutes.privacyPolicy,
+      AppRoutes.termsOfService,
+      AppRoutes.about,
+      AppRoutes.accountSecurity,
     };
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppDimensions.screenPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final item in items.entries)
-            AppCard(
-              onTap: () => _open(context, item.key),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item.value,
-                          style: Theme.of(context).textTheme.bodyLarge,
-                        ),
-                        if (item.key != AppRoutes.appearance &&
-                            item.key != AppRoutes.goals &&
-                            item.key != AppRoutes.analytics &&
-                            !AppRoutes.legal.contains(item.key))
-                          Text(
-                            'In development',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                      ],
-                    ),
-                  ),
-                  Icon(
-                    RouteGuard.allows(item.key, access)
-                        ? Icons.chevron_right
-                        : Icons.lock_outline,
-                    semanticLabel: RouteGuard.allows(item.key, access)
-                        ? null
-                        : 'Account required',
-                  ),
-                ],
+          for (final section in sections.entries) ...[
+            Padding(
+              padding: const EdgeInsets.only(
+                top: AppDimensions.space8,
+                bottom: AppDimensions.space4,
+              ),
+              child: Text(
+                section.key,
+                style: theme.textTheme.labelLarge!.copyWith(
+                  color: theme.colorScheme.primary,
+                ),
               ),
             ),
+            for (final item in section.value.entries)
+              AppCard(
+                onTap: () => _open(context, item.key),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.value,
+                            style: theme.textTheme.bodyLarge,
+                          ),
+                          if (!implemented.contains(item.key))
+                            Text(
+                              'Scheduled for M08.3 / M09',
+                              style: theme.textTheme.bodySmall,
+                            ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      RouteGuard.allows(item.key, access)
+                          ? Icons.chevron_right
+                          : Icons.lock_outline,
+                      semanticLabel: RouteGuard.allows(item.key, access)
+                          ? null
+                          : 'Account required',
+                    ),
+                  ],
+                ),
+              ),
+          ],
           const SizedBox(height: AppDimensions.space12),
           AppButton(
             label: access == AccessState.guest ? 'Exit Guest Mode' : 'Logout',

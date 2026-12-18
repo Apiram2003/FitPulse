@@ -63,6 +63,12 @@ class _FakeLoginAuthRepository implements AuthRepository {
   Future<AuthUserSnapshot?> reloadAndRefreshIfVerified() async => user;
 
   @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {}
+
+  @override
   Future<void> signOut() async {
     signOutCalls++;
     user = null;

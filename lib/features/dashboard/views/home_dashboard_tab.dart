@@ -23,6 +23,7 @@ import '../../health/views/sleep_dashboard_screen.dart';
 import '../../health/views/weight_history_screen.dart';
 import '../../nutrition/viewmodels/nutrition_viewmodel.dart';
 import '../../nutrition/views/meal_record_editor_screen.dart';
+import '../../settings/viewmodels/settings_viewmodel.dart';
 import '../../workout/viewmodels/workout_viewmodel.dart';
 import '../models/dashboard_summary.dart';
 import '../widgets/quick_add_bottom_sheet.dart';
@@ -85,6 +86,7 @@ class _HomeDashboardTabState extends State<HomeDashboardTab> {
     final sleepVm = context.watch<SleepViewModel>();
     final weightVm = context.watch<WeightViewModel>();
     final goalsVm = context.watch<GoalsViewModel>();
+    final settingsVm = context.watch<SettingsViewModel?>();
 
     final isGuest = widget.isGuestOverride ?? goalsVm.isGuest;
     final displayName = isGuest
@@ -258,7 +260,7 @@ class _HomeDashboardTabState extends State<HomeDashboardTab> {
                         Text(
                           isGuest
                               ? 'Guest preview mode (local fictional data)'
-                              : 'Today: $todayStr',
+                              : 'Today: ${settingsVm?.formatIsoDate(todayStr) ?? todayStr}',
                           style: theme.textTheme.bodySmall,
                         ),
                       ],
@@ -286,7 +288,7 @@ class _HomeDashboardTabState extends State<HomeDashboardTab> {
                   ),
                   Expanded(
                     child: Text(
-                      _selectedDate,
+                      settingsVm?.formatIsoDate(_selectedDate) ?? _selectedDate,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.titleMedium,
                     ),

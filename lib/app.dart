@@ -26,7 +26,9 @@ import 'features/nutrition/models/meal_record.dart';
 import 'features/nutrition/repositories/food_library_repository.dart';
 import 'features/nutrition/repositories/nutrition_repository.dart';
 import 'features/nutrition/viewmodels/nutrition_viewmodel.dart';
+import 'features/settings/repositories/settings_repository.dart';
 import 'features/settings/repositories/theme_preferences_repository.dart';
+import 'features/settings/viewmodels/settings_viewmodel.dart';
 import 'features/settings/viewmodels/theme_viewmodel.dart';
 import 'features/workout/models/custom_exercise.dart';
 import 'features/workout/models/workout_plan.dart';
@@ -47,6 +49,7 @@ class FitPulseApp extends StatefulWidget {
     this.waterViewModel,
     this.sleepViewModel,
     this.goalsViewModel,
+    this.settingsViewModel,
   });
   final FirebaseInitialisationService? firebase;
   final ThemeViewModel? initializedTheme;
@@ -57,6 +60,7 @@ class FitPulseApp extends StatefulWidget {
   final WaterViewModel? waterViewModel;
   final SleepViewModel? sleepViewModel;
   final GoalsViewModel? goalsViewModel;
+  final SettingsViewModel? settingsViewModel;
 
   @override
   State<FitPulseApp> createState() => _FitPulseAppState();
@@ -114,6 +118,11 @@ class _FitPulseAppState extends State<FitPulseApp> {
             ? FirestoreGoalsRepository()
             : _GuestOnlyGoalsRepository(),
       );
+  late final SettingsViewModel _settingsVm =
+      widget.settingsViewModel ??
+      SettingsViewModel(
+        settingsRepository: FirestoreSettingsRepository(),
+      );
 
   @override
   void initState() {
@@ -130,7 +139,8 @@ class _FitPulseAppState extends State<FitPulseApp> {
         widget.weightViewModel != null ||
         widget.waterViewModel != null ||
         widget.sleepViewModel != null ||
-        widget.goalsViewModel != null) {
+        widget.goalsViewModel != null ||
+        widget.settingsViewModel != null) {
       Future.microtask(_syncWorkoutSession);
     }
   }
@@ -171,6 +181,9 @@ class _FitPulseAppState extends State<FitPulseApp> {
     if (widget.goalsViewModel == null) {
       _goalsVm.dispose();
     }
+    if (widget.settingsViewModel == null) {
+      _settingsVm.dispose();
+    }
     super.dispose();
   }
 
@@ -193,6 +206,7 @@ class _FitPulseAppState extends State<FitPulseApp> {
       isGuest: guest,
       preferredWorkoutDays: eligible ? s?.profile?.preferredWorkoutDays : null,
     );
+    _settingsVm.bindSession(uid: uid, isGuest: guest);
   }
 
   @override
@@ -219,16 +233,19 @@ class _FitPulseAppState extends State<FitPulseApp> {
       ),
     );
     Widget root = ChangeNotifierProvider.value(
-      value: _goalsVm,
+      value: _settingsVm,
       child: ChangeNotifierProvider.value(
-        value: _sleepVm,
+        value: _goalsVm,
         child: ChangeNotifierProvider.value(
-          value: _waterVm,
+          value: _sleepVm,
           child: ChangeNotifierProvider.value(
-            value: _weightVm,
+            value: _waterVm,
             child: ChangeNotifierProvider.value(
-              value: _nutritionVm,
-              child: ChangeNotifierProvider.value(value: _workoutVm, child: app),
+              value: _weightVm,
+              child: ChangeNotifierProvider.value(
+                value: _nutritionVm,
+                child: ChangeNotifierProvider.value(value: _workoutVm, child: app),
+              ),
             ),
           ),
         ),

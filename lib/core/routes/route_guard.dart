@@ -21,6 +21,7 @@ abstract final class RouteGuard {
       case AppRoutes.about:
       case AppRoutes.termsOfService:
       case AppRoutes.privacyPolicy:
+      case AppRoutes.settings:
         return true;
       case AppRoutes.main:
       case AppRoutes.exerciseLibrary:
@@ -40,6 +41,8 @@ abstract final class RouteGuard {
       case AppRoutes.waterHistory:
       case AppRoutes.sleepHistory:
       case AppRoutes.goalHistory:
+      case AppRoutes.profile:
+      case AppRoutes.accountSecurity:
         return state == AccessState.eligible;
       case AppRoutes.verifyEmail:
         return state == AccessState.verificationRequired;

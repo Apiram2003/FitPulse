@@ -36,6 +36,12 @@ class _FakeAuthRepo implements AuthRepository {
   @override
   Future<AuthUserSnapshot?> reloadAndRefreshIfVerified() async => user;
   @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {}
+
+  @override
   Future<void> signOut() async {
     user = null;
   }
@@ -52,6 +58,12 @@ class _FakeProfileRepo implements ProfileRepository {
   Future<UserProfile?> fetchProfile(String uid) async {
     if (fetchError != null) throw fetchError!;
     return stored;
+  }
+
+  @override
+  Future<UserProfile> updateProfile(UserProfile profile) async {
+    stored = profile;
+    return profile;
   }
 
   @override

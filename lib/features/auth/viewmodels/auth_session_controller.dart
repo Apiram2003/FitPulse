@@ -649,4 +649,60 @@ class AuthSessionController extends ChangeNotifier {
     );
     notifyListeners();
   }
+
+  Future<bool> updateProfileDetails(UserProfile updated) async {
+    final uid = _user?.uid;
+    final repo = _profileRepo;
+    final current = _profile;
+    if (uid == null || repo == null || current == null || uid != updated.uid) {
+      _errorMessage = 'Signed-in completed profile is required.';
+      notifyListeners();
+      return false;
+    }
+    _isBusy = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      final saved = await repo.updateProfile(updated);
+      _profile = saved;
+      return true;
+    } on ProfileFailure catch (e) {
+      _errorMessage = e.message;
+      return false;
+    } catch (_) {
+      _errorMessage = 'Unable to update your profile right now.';
+      return false;
+    } finally {
+      _isBusy = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    if (_isBusy) return false;
+    _isBusy = true;
+    _errorMessage = null;
+    _infoMessage = null;
+    notifyListeners();
+    try {
+      await _repository.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+      _infoMessage = 'Password updated successfully.';
+      return true;
+    } on AuthFailure catch (e) {
+      _errorMessage = e.message;
+      return false;
+    } catch (_) {
+      _errorMessage = 'Unable to update password right now. Please try again.';
+      return false;
+    } finally {
+      _isBusy = false;
+      notifyListeners();
+    }
+  }
 }

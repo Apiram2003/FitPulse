@@ -23,6 +23,11 @@ abstract interface class AuthRepository {
 
   Future<AuthUserSnapshot?> reloadAndRefreshIfVerified();
 
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  });
+
   Future<void> signOut();
 }
 
@@ -214,6 +219,36 @@ class FirebaseAuthRepository implements AuthRepository {
       throw const AuthFailure(
         AuthExceptionCode.unknown,
         'Unable to check verification status. Please try again.',
+      );
+    }
+  }
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final user = _client.currentUser;
+    final email = user?.email;
+    if (user == null || email == null || email.isEmpty) {
+      throw const AuthFailure(
+        AuthExceptionCode.sessionExpired,
+        'Your session has expired. Please sign in again.',
+      );
+    }
+    try {
+      final cred = EmailAuthProvider.credential(
+        email: email,
+        password: currentPassword,
+      );
+      await user.reauthenticateWithCredential(cred);
+      await user.updatePassword(newPassword);
+    } on FirebaseAuthException catch (e) {
+      throw AuthErrorMapper.fromFirebaseCode(e.code);
+    } catch (_) {
+      throw const AuthFailure(
+        AuthExceptionCode.unknown,
+        'Unable to update password right now. Please try again.',
       );
     }
   }

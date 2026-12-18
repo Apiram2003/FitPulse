@@ -485,3 +485,33 @@ AI contribution: Google Antigravity implemented `AnalyticsEngine`,
 `ProgressReportData`, `AnalyticsBarChart`, `AnalyticsScreen`,
 `analytics_module_test.dart`, `tool/android_analytics_e2e.ps1`, and M08.1
 documentation, verified against actual tool outputs.
+
+For M08.2 (**Complete**), following owner approval of M08.1, Google
+Antigravity implemented Profile, Settings, Account Security, Help Centre, and
+About FitPulse using MVVM, Repository Pattern, Provider, and Material 3:
+- `MyProfileScreen` and `_EditProfileDialog` with dynamic age/weight/BMI
+  display, field-level `FirestoreProfileRepository.updateProfile` (preserving
+  immutable fields and without creating duplicate initial weight records), and
+  live cross-module propagation via `AuthSessionController.updateProfileDetails`.
+- `AccountSecurityScreen` and `FirebaseAuthRepository.changePassword` with
+  `reauthenticateWithCredential` + `updatePassword` (`8..4096` chars), password
+  recovery, and logout confirmation.
+- `AppSettings`, `FirestoreSettingsRepository`, `SettingsViewModel`, and
+  `ApplicationSettingsScreen` aligned with `users/{uid}/settings/preferences`,
+  functionally integrating Light/Dark theme, date/time formatting, and default
+  Analytics period (`7d`/`30d`/`90d`), plus M08.3 notification-preference
+  preparation.
+- Offline searchable `HelpCentreScreen` (12 categories), `AboutScreen`
+  (`1.0.0+1`, R. Apiram, `apiram0905@gmail.com`, manual deletion process &
+  disclaimers), and 4-section `MoreScreen`.
+- Verified **0** analysis issues, **201/201** Flutter tests, **29/29**
+  Firestore security blocks, **2/2** Auth+Firestore emulator tests, Android E2E
+  verification (`tool/android_profile_settings_e2e.ps1`) on `emulator-5554`
+  (`demo-fitpulse`), and restored the normal `fitpulse-apiram` debug APK, Light
+  mode, `font_scale=1.0`, and Wi-Fi/Data. Documented in
+  `docs/development/profile_settings_and_help.md`; evidence saved under
+  `%USERPROFILE%\Documents\FitPulse-evidence\M08.2\`.
+AI contribution: Google Antigravity implemented the Profile, Account Security,
+Settings, Help Centre, About FitPulse, `MoreScreen` updates,
+`profile_settings_help_test.dart`, `tool/android_profile_settings_e2e.ps1`, and
+M08.2 documentation, verified against actual tool outputs.

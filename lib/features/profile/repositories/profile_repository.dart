@@ -21,6 +21,8 @@ abstract interface class ProfileRepository {
   });
 
   Future<void> updateHeightCm(String uid, double heightCm);
+
+  Future<UserProfile> updateProfile(UserProfile profile);
 }
 
 class FirestoreProfileRepository implements ProfileRepository {
@@ -167,6 +169,33 @@ class FirestoreProfileRepository implements ProfileRepository {
       );
     } catch (_) {
       throw const ProfileFailure('Unable to update height right now.');
+    }
+  }
+
+  @override
+  Future<UserProfile> updateProfile(UserProfile profile) async {
+    try {
+      await _db.collection('users').doc(profile.uid).update({
+        'fullName': profile.fullName.trim(),
+        'dateOfBirth': profile.dateOfBirth,
+        'gender': profile.gender,
+        'heightCm': profile.heightCm,
+        'fitnessObjective': profile.fitnessObjective,
+        'experienceLevel': profile.experienceLevel,
+        'activityLevel': profile.activityLevel,
+        'workoutLocation': profile.workoutLocation,
+        'preferredWorkoutDays': profile.preferredWorkoutDays,
+        'preferredWorkoutTime': profile.preferredWorkoutTime,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      return profile;
+    } on FirebaseException catch (e) {
+      throw ProfileFailure(
+        _mapFirestoreError(e.code),
+        isPermissionDenied: e.code == 'permission-denied',
+      );
+    } catch (_) {
+      throw const ProfileFailure('Unable to save your profile right now.');
     }
   }
 
