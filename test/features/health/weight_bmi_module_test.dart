@@ -247,6 +247,52 @@ void main() {
       expect(vm.records, isEmpty);
       vm.dispose();
     });
+
+    test('protects against stale async callbacks, handles delayed offline rejection, and supports missing height', () async {
+      final repo = _FakeWeightRepository();
+      final vm = WeightViewModel(
+        weightRepository: repo,
+        guestDemoRepository: _FakeGuestDemoRepository(),
+      );
+
+      // Weight tracking without configured height: model & calculator handle null height safely
+      final noHeightRec = WeightRecord.validated(
+        recordId: 'nh1',
+        weightKg: 68.0,
+        heightCmSnapshot: null,
+        recordedAt: DateTime(2026, 12, 18, 7, 0),
+      );
+      expect(noHeightRec.historicalBmi, isNull);
+      expect(() => noHeightRec.toCreateMap(), throwsFormatException);
+
+      // Stale user-a stream event ignored after switching to user-b
+      await vm.bindSession(uid: 'user-a', isGuest: false, profileHeightCm: 175);
+      await vm.bindSession(uid: 'user-b', isGuest: false, profileHeightCm: 165);
+      await repo.createWeightRecord(
+        'user-a',
+        WeightRecord.validated(
+          recordId: 'stale-a',
+          weightKg: 88,
+          heightCmSnapshot: 175,
+          recordedAt: DateTime(2026, 12, 18),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(vm.records, isEmpty);
+
+      // Delayed offline write rejection surfaces error via onAsyncWriteError without unhandled error
+      final fsRepo = FirestoreWeightRepository();
+      final vmWithFs = WeightViewModel(
+        weightRepository: fsRepo,
+        guestDemoRepository: _FakeGuestDemoRepository(),
+      );
+      fsRepo.onAsyncWriteError?.call(
+        FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied'),
+      );
+      expect(vmWithFs.errorMessage, isNotNull);
+      vmWithFs.dispose();
+      vm.dispose();
+    });
   });
 
   group('Weight & BMI UI, routes, guest restrictions & responsiveness', () {
