@@ -12,6 +12,8 @@ import '../../../core/widgets/error_state_widget.dart';
 import '../../../core/widgets/guest_access_dialog.dart';
 import '../../../core/widgets/loading_state_widget.dart';
 import '../../../core/widgets/sync_status_indicator.dart';
+import '../../goals/models/fitness_goal.dart';
+import '../../goals/viewmodels/goals_viewmodel.dart';
 import '../models/meal_record.dart';
 import '../viewmodels/nutrition_viewmodel.dart';
 import 'meal_record_editor_screen.dart';
@@ -244,7 +246,15 @@ class NutritionDashboardTab extends StatelessWidget {
                 ],
                 const SizedBox(height: AppDimensions.space8),
                 Text(
-                  'Nutrition goals: Not configured yet (estimates only, not medical advice).',
+                  () {
+                    final calGoal = context
+                        .watch<GoalsViewModel?>()
+                        ?.activeGoalForMetric(GoalMetricType.calories)
+                        ?.targetValue;
+                    return calGoal != null
+                        ? 'Calorie Goal: ${calGoal.toStringAsFixed(0)} kcal (estimates only, not medical advice).'
+                        : 'Nutrition goals: Not configured (estimates only, not medical advice).';
+                  }(),
                   style: theme.textTheme.bodySmall!.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

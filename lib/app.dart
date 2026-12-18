@@ -7,6 +7,9 @@ import 'core/routes/route_guard.dart';
 import 'core/services/firebase_initialisation_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/viewmodels/auth_session_controller.dart';
+import 'features/goals/models/fitness_goal.dart';
+import 'features/goals/repositories/goals_repository.dart';
+import 'features/goals/viewmodels/goals_viewmodel.dart';
 import 'features/health/models/sleep_record.dart';
 import 'features/health/models/water_record.dart';
 import 'features/health/models/weight_record.dart';
@@ -43,6 +46,7 @@ class FitPulseApp extends StatefulWidget {
     this.weightViewModel,
     this.waterViewModel,
     this.sleepViewModel,
+    this.goalsViewModel,
   });
   final FirebaseInitialisationService? firebase;
   final ThemeViewModel? initializedTheme;
@@ -52,6 +56,7 @@ class FitPulseApp extends StatefulWidget {
   final WeightViewModel? weightViewModel;
   final WaterViewModel? waterViewModel;
   final SleepViewModel? sleepViewModel;
+  final GoalsViewModel? goalsViewModel;
 
   @override
   State<FitPulseApp> createState() => _FitPulseAppState();
@@ -101,24 +106,53 @@ class _FitPulseAppState extends State<FitPulseApp> {
             ? FirestoreSleepRepository()
             : _GuestOnlySleepRepository(),
       );
+  late final GoalsViewModel _goalsVm =
+      widget.goalsViewModel ??
+      GoalsViewModel(
+        goalsRepository:
+            (widget.firebase != null || Firebase.apps.isNotEmpty)
+            ? FirestoreGoalsRepository()
+            : _GuestOnlyGoalsRepository(),
+      );
 
   @override
   void initState() {
     super.initState();
     widget.authSession?.addListener(_syncWorkoutSession);
+    _workoutVm.addListener(_syncGoalsModuleData);
+    _nutritionVm.addListener(_syncGoalsModuleData);
+    _waterVm.addListener(_syncGoalsModuleData);
+    _sleepVm.addListener(_syncGoalsModuleData);
+    _weightVm.addListener(_syncGoalsModuleData);
     if (widget.authSession != null ||
         widget.workoutViewModel != null ||
         widget.nutritionViewModel != null ||
         widget.weightViewModel != null ||
         widget.waterViewModel != null ||
-        widget.sleepViewModel != null) {
+        widget.sleepViewModel != null ||
+        widget.goalsViewModel != null) {
       Future.microtask(_syncWorkoutSession);
     }
+  }
+
+  void _syncGoalsModuleData() {
+    _goalsVm.updateModuleRecords(
+      workouts: _workoutVm.sessions,
+      meals: _nutritionVm.mealRecords,
+      waters: _waterVm.records,
+      sleeps: _sleepVm.records,
+      weights: _weightVm.records,
+    );
   }
 
   @override
   void dispose() {
     widget.authSession?.removeListener(_syncWorkoutSession);
+    _workoutVm.removeListener(_syncGoalsModuleData);
+    _nutritionVm.removeListener(_syncGoalsModuleData);
+    _waterVm.removeListener(_syncGoalsModuleData);
+    _sleepVm.removeListener(_syncGoalsModuleData);
+    _weightVm.removeListener(_syncGoalsModuleData);
     if (widget.workoutViewModel == null) {
       _workoutVm.dispose();
     }
@@ -133,6 +167,9 @@ class _FitPulseAppState extends State<FitPulseApp> {
     }
     if (widget.sleepViewModel == null) {
       _sleepVm.dispose();
+    }
+    if (widget.goalsViewModel == null) {
+      _goalsVm.dispose();
     }
     super.dispose();
   }
@@ -151,6 +188,11 @@ class _FitPulseAppState extends State<FitPulseApp> {
     );
     _waterVm.bindSession(uid: uid, isGuest: guest);
     _sleepVm.bindSession(uid: uid, isGuest: guest);
+    _goalsVm.bindSession(
+      uid: uid,
+      isGuest: guest,
+      preferredWorkoutDays: eligible ? s?.profile?.preferredWorkoutDays : null,
+    );
   }
 
   @override
@@ -177,14 +219,17 @@ class _FitPulseAppState extends State<FitPulseApp> {
       ),
     );
     Widget root = ChangeNotifierProvider.value(
-      value: _sleepVm,
+      value: _goalsVm,
       child: ChangeNotifierProvider.value(
-        value: _waterVm,
+        value: _sleepVm,
         child: ChangeNotifierProvider.value(
-          value: _weightVm,
+          value: _waterVm,
           child: ChangeNotifierProvider.value(
-            value: _nutritionVm,
-            child: ChangeNotifierProvider.value(value: _workoutVm, child: app),
+            value: _weightVm,
+            child: ChangeNotifierProvider.value(
+              value: _nutritionVm,
+              child: ChangeNotifierProvider.value(value: _workoutVm, child: app),
+            ),
           ),
         ),
       ),
@@ -362,4 +407,20 @@ class _GuestOnlySleepRepository implements SleepRepository {
     String uid,
     int targetMinutes,
   ) async {}
+}
+
+class _GuestOnlyGoalsRepository implements GoalsRepository {
+  @override
+  Stream<List<FitnessGoal>> watchGoals(String uid) => const Stream.empty();
+  @override
+  Future<void> createGoal(String uid, FitnessGoal goal) async {}
+  @override
+  Future<void> updateGoal(String uid, FitnessGoal goal) async {}
+  @override
+  Future<void> deleteGoal(String uid, String goalId) async {}
+  @override
+  Stream<List<GoalHistoryEntry>> watchGoalHistory(String uid) =>
+      const Stream.empty();
+  @override
+  Future<void> upsertGoalHistory(String uid, GoalHistoryEntry entry) async {}
 }

@@ -392,3 +392,37 @@ repository, ViewModel, UI screens/chart, `sleep_tracking_module_test.dart`,
 `tool/android_sleep_e2e.ps1`, and documentation, and diagnosed/fixed compact
 320px `Row` overflows and `FakeAsync` widget test `Future.delayed` timing,
 verified against actual tool outputs.
+
+For M07.7 (**Complete**), following owner approval of M07.6, Google
+Antigravity implemented the central Fitness Goals and Daily Goal Progress module
+using MVVM, Repository Pattern, Provider, and Material 3:
+- `FitnessGoal`, `GoalHistoryEntry`, and `GoalCalculationEngine` aligned with
+  `users/{uid}/fitness_goals/{goalId}` and `users/{uid}/goal_history/{historyId}`
+  (`goalId_YYYY-MM-DD`, immutable `targetSnapshot`).
+- Implemented all 10 approved metric/unit pairs across `workout`, `nutrition`,
+  `hydration`, `sleep`, and `weight`, all 4 comparison types (`minimum`,
+  `maximum`, `target`, `range`), and all 3 frequencies (`daily`, `weekly`,
+  `long_term`).
+- Implemented the signature **Daily Goal Progress** algorithm across Workout,
+  Nutrition, Hydration, and Sleep (excluding Weight, paused/out-of-range goals,
+  and workout rest days via `preferredWorkoutDays`; returning `N/A` when no
+  categories apply; rejecting missing data for `maximum` goals).
+- `GoalsRepository` / `FirestoreGoalsRepository` with lazy `FirebaseFirestore`
+  resolution, `includeMetadataChanges: true`, 2-second offline fallback, and
+  `onAsyncWriteError`.
+- `GoalsViewModel`, reusable `DailyGoalProgressWidget`, `FitnessGoalsScreen`,
+  `GoalHistoryScreen`, `MoreScreen` wiring, and cross-module goal integration
+  with `HealthDashboardTab` (Weight) and `NutritionDashboardTab` (Calories),
+  plus shared `goal_daily_water` and `goal_daily_sleep` documents.
+- Verified **0** analysis issues, **189/189** Flutter tests, **29/29**
+  Firestore security blocks, **2/2** Auth+Firestore emulator tests, Android E2E
+  verification (`tool/android_goals_e2e.ps1`) on `emulator-5554` (`demo-fitpulse`),
+  and restored the normal `fitpulse-apiram` debug APK, Light mode, `font_scale=1.0`,
+  and Wi-Fi/Data. Documented in `docs/development/fitness_goals.md`; evidence
+  saved under `%USERPROFILE%\Documents\FitPulse-evidence\M07.7\`.
+AI contribution: Google Antigravity implemented the Fitness Goals models,
+calculation engine, repository, ViewModel, `DailyGoalProgressWidget`, UI
+screens, cross-module integrations, `fitness_goals_module_test.dart`,
+`tool/android_goals_e2e.ps1`, and documentation, and diagnosed/fixed the
+`RouteGuard` guest matrix for `/goals` and `Flexible` compact-layout wrapping,
+verified against actual tool outputs.

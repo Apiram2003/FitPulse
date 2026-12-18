@@ -16,6 +16,8 @@ abstract final class AppRoutes {
   static const waterHistory = '/water-history';
   static const sleepDashboard = '/sleep-tracking';
   static const sleepHistory = '/sleep-history';
+  static const goals = '/goals';
+  static const goalHistory = '/goal-history';
 
   // Presentation only. Verification and profile setup are guarded.
   static const login = '/login';
@@ -38,7 +40,6 @@ abstract final class AppRoutes {
   static const legal = {termsOfService, privacyPolicy};
   static const personal = {
     '/profile': 'Profile',
-    '/goals': 'Fitness Goals',
     '/analytics': 'Analytics',
     '/reports': 'PDF Reports',
     '/sync': 'Sync Centre',

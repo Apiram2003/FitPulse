@@ -13,6 +13,8 @@ import '../../../core/widgets/guest_access_dialog.dart';
 import '../../../core/widgets/loading_state_widget.dart';
 import '../../../core/widgets/sync_status_indicator.dart';
 import '../../auth/viewmodels/auth_session_controller.dart';
+import '../../goals/models/fitness_goal.dart';
+import '../../goals/viewmodels/goals_viewmodel.dart';
 import '../models/bmi_calculator.dart';
 import '../models/weight_record.dart';
 import '../viewmodels/weight_viewmodel.dart';
@@ -214,9 +216,16 @@ class HealthDashboardTab extends StatelessWidget {
                 ],
                 const SizedBox(height: AppDimensions.space4),
                 Text(
-                  vm.targetWeightKg != null
-                      ? 'Target Weight: ${vm.targetWeightKg!.toStringAsFixed(1)} kg'
-                      : 'Target Weight: Not configured yet (M07.7)',
+                  () {
+                    final goalWeight = context
+                        .watch<GoalsViewModel?>()
+                        ?.activeGoalForMetric(GoalMetricType.weightKg)
+                        ?.targetValue;
+                    final effectiveTarget = goalWeight ?? vm.targetWeightKg;
+                    return effectiveTarget != null
+                        ? 'Target Weight: ${effectiveTarget.toStringAsFixed(1)} kg'
+                        : 'Target Weight: Not configured';
+                  }(),
                   style: theme.textTheme.bodySmall!.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

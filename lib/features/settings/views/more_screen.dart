@@ -28,6 +28,7 @@ class MoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = {
+      AppRoutes.goals: 'Fitness Goals',
       ...AppRoutes.personal,
       AppRoutes.appearance: 'Appearance',
       AppRoutes.termsOfService: 'Terms of Service',
@@ -54,6 +55,7 @@ class MoreScreen extends StatelessWidget {
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
                         if (item.key != AppRoutes.appearance &&
+                            item.key != AppRoutes.goals &&
                             !AppRoutes.legal.contains(item.key))
                           Text(
                             'In development',

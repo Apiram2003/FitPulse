@@ -29,6 +29,7 @@ abstract final class RouteGuard {
       case AppRoutes.bmiCalculator:
       case AppRoutes.waterDashboard:
       case AppRoutes.sleepDashboard:
+      case AppRoutes.goals:
         return state == AccessState.guest || state == AccessState.eligible;
       case AppRoutes.workoutHistory:
       case AppRoutes.mealPlanner:
@@ -37,6 +38,7 @@ abstract final class RouteGuard {
       case AppRoutes.weightHistory:
       case AppRoutes.waterHistory:
       case AppRoutes.sleepHistory:
+      case AppRoutes.goalHistory:
         return state == AccessState.eligible;
       case AppRoutes.verifyEmail:
         return state == AccessState.verificationRequired;
