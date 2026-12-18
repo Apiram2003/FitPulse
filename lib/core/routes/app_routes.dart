@@ -12,6 +12,8 @@ abstract final class AppRoutes {
   static const nutritionHistory = '/nutrition-history';
   static const bmiCalculator = '/bmi-calculator';
   static const weightHistory = '/weight-history';
+  static const waterDashboard = '/water-intake';
+  static const waterHistory = '/water-history';
 
   // Presentation only. Verification and profile setup are guarded.
   static const login = '/login';

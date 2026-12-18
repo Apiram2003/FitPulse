@@ -328,3 +328,34 @@ AI contribution: Google Antigravity implemented the Weight & BMI models,
 repository, ViewModel, UI screens/chart, `weight_bmi_module_test.dart`,
 `tool/android_weight_e2e.ps1`, and documentation, verified against actual
 tool outputs.
+
+For M07.5 (**Complete**), following owner approval of M07.4, Google
+Antigravity implemented Water Intake Tracking and Hydration Progress using MVVM,
+Repository Pattern, Provider, and Material 3:
+- `HydrationCalculator` and `WaterRecord` aligned with
+  `users/{uid}/water_records/{recordId}` (`recordId`, `quantityMl`,
+  `recordedAt`, `recordDate`, `notes`, `createdAt`, `updatedAt`) and
+  `users/{uid}/fitness_goals/goal_daily_water` (`hydration` / `water_ml` /
+  `minimum`).
+- `WaterRepository` / `FirestoreWaterRepository` with lazy `FirebaseFirestore`
+  resolution, `includeMetadataChanges: true` sync metadata, and 2-second offline
+  write fallback with `onAsyncWriteError` forwarding.
+- `WaterViewModel` with `bindSession`, `SubscriptionBag` cleanup, stale-UID
+  guards, per-UID `SharedPreferences` custom bottle persistence
+  (`water_bottle_ml_<uid>` — documented limitation because `firestore.rules`
+  does not include a custom bottle field), and 7D/30D hydration aggregations.
+- `WaterDashboardScreen`, `WaterHistoryScreen`, `WaterIntakeChart`, and
+  `HealthDashboardTab` integration, with `GuestAccessDialog` restrictions and
+  `ConfirmationDialog` delete confirmation.
+- Verified **0** analysis issues, **174/174** Flutter tests, **29/29**
+  Firestore security blocks (**186** assertions), **2/2** Auth+Firestore
+  emulator tests, **7/7** Android E2E Water scenarios (`tool/android_water_e2e.ps1`)
+  with Firestore Emulator document verification on `emulator-5554`, and restored
+  the normal `fitpulse-apiram` debug APK, Light mode, `font_scale=1.0`, and
+  Wi-Fi/Data. Documented in `docs/development/water_intake_tracking.md`;
+  evidence saved under `%USERPROFILE%\Documents\FitPulse-evidence\M07.5\`.
+AI contribution: Google Antigravity implemented the Water Intake models,
+repository, ViewModel, UI screens/chart, `water_intake_module_test.dart`,
+`tool/android_water_e2e.ps1`, and documentation, and diagnosed/fixed the
+PowerShell UTF-8 middle-dot selector mismatch during Android E2E automation,
+verified against actual tool outputs.

@@ -27,12 +27,14 @@ abstract final class RouteGuard {
       case AppRoutes.workoutTemplates:
       case AppRoutes.foodLibrary:
       case AppRoutes.bmiCalculator:
+      case AppRoutes.waterDashboard:
         return state == AccessState.guest || state == AccessState.eligible;
       case AppRoutes.workoutHistory:
       case AppRoutes.mealPlanner:
       case AppRoutes.favouriteFoods:
       case AppRoutes.nutritionHistory:
       case AppRoutes.weightHistory:
+      case AppRoutes.waterHistory:
         return state == AccessState.eligible;
       case AppRoutes.verifyEmail:
         return state == AccessState.verificationRequired;

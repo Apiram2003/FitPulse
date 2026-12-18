@@ -258,6 +258,12 @@ class HealthDashboardTab extends StatelessWidget {
                 await Navigator.of(context).pushNamed(AppRoutes.weightHistory);
               },
             ),
+            AppButton(
+              label: 'Water Intake',
+              variant: AppButtonVariant.outlined,
+              onPressed: () =>
+                  Navigator.of(context).pushNamed(AppRoutes.waterDashboard),
+            ),
           ],
         ),
         const SizedBox(height: AppDimensions.space16),
