@@ -38,7 +38,15 @@ class NutritionViewModel extends ChangeNotifier {
     GuestDemoRepository? guestDemoRepository,
   }) : _nutritionRepo = nutritionRepository,
        _libraryRepo = libraryRepository,
-       _guestDemoRepo = guestDemoRepository ?? AssetGuestDemoRepository();
+       _guestDemoRepo = guestDemoRepository ?? AssetGuestDemoRepository() {
+    if (_nutritionRepo is FirestoreNutritionRepository) {
+      _nutritionRepo.onAsyncWriteError = (Object e) {
+        _lastWritePending = false;
+        _errorMessage = RepositoryErrorMapper.map(e).message;
+        _safeNotify();
+      };
+    }
+  }
 
   final NutritionRepository _nutritionRepo;
   final FoodLibraryRepository _libraryRepo;
@@ -50,6 +58,7 @@ class NutritionViewModel extends ChangeNotifier {
   bool _isGuest = true;
   bool _isLoading = false;
   bool _isSaving = false;
+  bool _lastWritePending = false;
   bool _disposed = false;
   String? _errorMessage;
   String _selectedDate = FitPulseDateTime.formatLocalDate(DateTime.now());
@@ -65,6 +74,7 @@ class NutritionViewModel extends ChangeNotifier {
   bool get isGuest => _isGuest;
   bool get isLoading => _isLoading;
   bool get isSaving => _isSaving;
+  bool get lastWritePending => _lastWritePending;
   String? get errorMessage => _errorMessage;
   String get selectedDate => _selectedDate;
 

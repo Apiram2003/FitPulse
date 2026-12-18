@@ -81,10 +81,14 @@ function Cap([string]$Name) {
   & $adb -s $DeviceId shell rm /sdcard/m073.png
 }
 
-function Get-FirestoreCount([string]$Uid, [string]$Collection) {
+function Get-FirestoreDocs([string]$Uid, [string]$Collection) {
   $uri = "http://127.0.0.1:8080/v1/projects/fitpulse-apiram/databases/(default)/documents/users/$Uid/$Collection`?pageSize=50"
   $res = Invoke-RestMethod -Uri $uri -Headers @{ Authorization = 'Bearer owner' }
-  return ($res.documents | Where-Object { $_ -ne $null } | Measure-Object).Count
+  return ,([object[]]@($res.documents | Where-Object { $_ -ne $null }))
+}
+
+function Get-FirestoreCount([string]$Uid, [string]$Collection) {
+  return (Get-FirestoreDocs $Uid $Collection).Length
 }
 
 try {
@@ -193,9 +197,12 @@ try {
   Wait-AndTap "//node[@class='android.widget.Button' and @content-desc='Save']" 10
   Wait-ForNode "//node[contains(@content-desc,'Jackfruit Seed Curry Updated')]" 10 | Out-Null
   Cap '07-custom-food-edited.png'
-  $cfCount = Get-FirestoreCount $uid 'custom_foods'
-  if ($cfCount -ne 1) { throw "Expected 1 custom_foods doc, got $cfCount" }
-  Log-Result 'Custom Food Create & Edit (Firestore verified)' $true "count=$cfCount"
+  $cfDocs = Get-FirestoreDocs $uid 'custom_foods'
+  if ($cfDocs.Length -ne 1) { throw "Expected 1 custom_foods doc, got $($cfDocs.Length)" }
+  if ($cfDocs[0].fields.foodName.stringValue -ne 'Jackfruit Seed Curry Updated') {
+    throw "Unexpected custom food name: $($cfDocs[0].fields.foodName.stringValue)"
+  }
+  Log-Result 'Custom Food Create & Edit (Firestore fields verified)' $true "name=$($cfDocs[0].fields.foodName.stringValue)"
 
   # Toggle favourite on custom food
   Wait-AndTap "//node[@class='android.widget.Button' and @content-desc='Add favourite']" 8
@@ -239,11 +246,17 @@ try {
   Wait-AndTap "//node[@class='android.widget.Button' and @content-desc='Mark Consumed']" 8
   Wait-ForNode "//node[@content-desc='Consumed']" 10 | Out-Null
   Cap '13-meal-plan-consumed.png'
-  $planCount = Get-FirestoreCount $uid 'meal_plans'
-  $mealCountAfterPlan = Get-FirestoreCount $uid 'meal_records'
-  if ($planCount -ne 1 -or $mealCountAfterPlan -ne 2) {
-    throw "Expected 1 meal_plan and 2 meal_records, got $planCount / $mealCountAfterPlan"
+  $planDocs = Get-FirestoreDocs $uid 'meal_plans'
+  $mealDocsAfterPlan = Get-FirestoreDocs $uid 'meal_records'
+  if ($planDocs.Length -ne 1 -or $mealDocsAfterPlan.Length -ne 2) {
+    throw "Expected 1 meal_plan and 2 meal_records, got $($planDocs.Length) / $($mealDocsAfterPlan.Length)"
   }
+  if ($planDocs[0].fields.status.stringValue -ne 'consumed') {
+    throw "Expected meal_plan status=consumed, got $($planDocs[0].fields.status.stringValue)"
+  }
+  $detId = $planDocs[0].fields.consumedMealId.stringValue
+  $detMeal = $mealDocsAfterPlan | Where-Object { ($_.name -split '/')[-1] -eq $detId }
+  if ($null -eq $detMeal) { throw "Deterministic meal record $detId not found" }
   & $adb -s $DeviceId shell input keyevent 4
   Start-Sleep -Milliseconds 400
   Log-Result 'Meal Planner Create & Atomic Consumption (Firestore verified)' $true
@@ -272,7 +285,7 @@ try {
   Start-Sleep -Milliseconds 400
   Log-Result 'Nutrition History, Meal Edit & Delete Confirmation (Firestore verified)' $true
 
-  # 7. Offline Meal Creation + Pending Writes + Dark Theme -> Reconnection
+  # 7. Offline Meal Create, Edit & Delete + Pending Writes + Dark Theme -> Reconnection
   & $adb -s $DeviceId shell svc wifi disable
   & $adb -s $DeviceId shell svc data disable
   Start-Sleep -Seconds 2
@@ -285,15 +298,29 @@ try {
   & $adb -s $DeviceId shell settings put secure ui_night_mode 2
   Start-Sleep -Seconds 1
   Cap '16-offline-pending-writes-dark.png'
+
+  # Offline meal edit
+  Wait-AndTap "//node[contains(@content-desc,'Steamed White Rice')]" 8
+  Type-IntoHint 'Notes (optional)' 'Offline edited note'
+  Wait-AndTap "//node[@class='android.widget.Button' and @content-desc='Save Changes']" 12 -ScrollOnMiss
+  Wait-ForNode "//node[@content-desc='Pending changes']" 10 | Out-Null
+  Cap '18-offline-meal-edited-dark.png'
+
+  # Offline meal delete
+  Wait-AndTap "//node[@class='android.widget.Button' and @content-desc='Delete meal']" 8
+  Wait-AndTap "//node[@class='android.widget.Button' and @content-desc='Delete']" 5
+  Start-Sleep -Seconds 2
+  Cap '19-offline-meal-deleted-dark.png'
+
   & $adb -s $DeviceId shell svc wifi enable
   & $adb -s $DeviceId shell svc data enable
-  Start-Sleep -Seconds 4
+  Start-Sleep -Seconds 5
   & $adb -s $DeviceId shell settings put secure ui_night_mode 1
   Start-Sleep -Seconds 1
   Cap '17-reconnected-synced.png'
   $mealCountFinal = Get-FirestoreCount $uid 'meal_records'
-  if ($mealCountFinal -ne 2) { throw "Expected 2 meal_records after offline reconnect, got $mealCountFinal" }
-  Log-Result 'Offline Meal CRUD, Pending Writes, Reconnection & Dark Mode (Firestore verified)' $true
+  if ($mealCountFinal -ne 1) { throw "Expected 1 meal_record after offline create+edit+delete+reconnect, got $mealCountFinal" }
+  Log-Result 'Offline Meal Create, Edit, Delete, Pending Writes, Reconnection & Dark Mode (Firestore verified)' $true
 }
 finally {
   & $adb -s $DeviceId shell settings put secure ui_night_mode 1 | Out-Null

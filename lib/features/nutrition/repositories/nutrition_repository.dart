@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 
@@ -68,10 +70,39 @@ class FirestoreNutritionRepository implements NutritionRepository {
         .map((snap) => snap.docs.map(CustomFood.fromFirestore).toList());
   }
 
+  void Function(Object error)? onAsyncWriteError;
+
   static const Duration _offlineFallbackTimeout = Duration(seconds: 2);
 
-  Future<void> _awaitWrite(Future<void> write) async {
-    await write.timeout(_offlineFallbackTimeout, onTimeout: () {});
+  /// Waits up to [_offlineFallbackTimeout] for server confirmation.
+  ///
+  /// Returns `true` if acknowledged by the server within the timeout, or
+  /// `false` if queued locally (pending). Attaches an async error listener so
+  /// delayed rejections after timeout never go unhandled.
+  Future<bool> _awaitWrite(Future<void> write) async {
+    var timedOut = false;
+    try {
+      await write.timeout(
+        _offlineFallbackTimeout,
+        onTimeout: () {
+          timedOut = true;
+        },
+      );
+      if (timedOut) {
+        unawaited(
+          write.then<void>(
+            (_) {},
+            onError: (Object e, StackTrace _) {
+              onAsyncWriteError?.call(RepositoryErrorMapper.map(e));
+            },
+          ),
+        );
+        return false;
+      }
+      return true;
+    } catch (e) {
+      rethrow;
+    }
   }
 
   @override
@@ -192,8 +223,17 @@ class FirestoreNutritionRepository implements NutritionRepository {
     required String planId,
   }) async {
     try {
+      var mealExists = false;
+      try {
+        final existing = await _mealRecordsCol(
+          uid,
+        ).doc(meal.mealId).get().timeout(_offlineFallbackTimeout);
+        mealExists = existing.exists;
+      } catch (_) {}
       final batch = _firestore.batch();
-      batch.set(_mealRecordsCol(uid).doc(meal.mealId), meal.toCreateMap());
+      if (!mealExists) {
+        batch.set(_mealRecordsCol(uid).doc(meal.mealId), meal.toCreateMap());
+      }
       batch.update(_mealPlansCol(uid).doc(planId), {
         'status': 'consumed',
         'consumedMealId': meal.mealId,

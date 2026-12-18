@@ -457,7 +457,7 @@ void main() {
         isFalse,
       );
 
-      // Meal plan -> excluded until consumed, atomic + idempotent consumption
+      // Meal plan -> excluded until consumed, atomic + concurrent/restart idempotent consumption
       await vm.saveMealPlan(
         mealCategory: 'dinner',
         plannedDate: '2026-12-18',
@@ -467,11 +467,55 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 20));
       expect(vm.dailySummaryForDate('2026-12-18').totals.caloriesKcal, 300);
       final plan = vm.mealPlans.first;
-      await vm.consumeMealPlan(plan);
-      await vm.consumeMealPlan(vm.mealPlans.first);
+      // Concurrent attempts
+      await Future.wait([vm.consumeMealPlan(plan), vm.consumeMealPlan(plan)]);
       await Future<void>.delayed(const Duration(milliseconds: 20));
       expect(repo.consumeCalls, 1);
       expect(vm.dailySummaryForDate('2026-12-18').totals.caloriesKcal, 600);
+
+      // Copy, skip, cancel, delete meal plan
+      await vm.copyMealPlan(plan, targetDate: '2026-12-19');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      final copied = vm.plansForDate('2026-12-19').first;
+      await vm.saveMealPlan(
+        existingPlanId: copied.mealPlanId,
+        mealCategory: copied.mealCategory,
+        plannedDate: copied.plannedDate,
+        plannedTime: copied.plannedTime,
+        foodItems: copied.foodItems,
+        status: 'skipped',
+      );
+      await vm.saveMealPlan(
+        existingPlanId: copied.mealPlanId,
+        mealCategory: copied.mealCategory,
+        plannedDate: copied.plannedDate,
+        plannedTime: copied.plannedTime,
+        foodItems: copied.foodItems,
+        status: 'cancelled',
+      );
+      await vm.deleteMealPlan(copied.mealPlanId);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(vm.plansForDate('2026-12-19'), isEmpty);
+
+      // Simulated app restart: new ViewModel bound to same UID sees consumed plan + meal
+      final vmRestarted = NutritionViewModel(
+        nutritionRepository: repo,
+        libraryRepository: _FakeFoodLibraryRepository(),
+        guestDemoRepository: _FakeGuestDemoRepository(),
+      );
+      await vmRestarted.bindSession(uid: 'user-a', isGuest: false);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await vmRestarted.consumeMealPlan(vmRestarted.mealPlans.first);
+      expect(repo.consumeCalls, 1);
+      vmRestarted.dispose();
+
+      // Account switch to user-b isolates state
+      await vm.bindSession(uid: 'user-b', isGuest: false);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(vm.mealRecords, isEmpty);
+      expect(vm.mealPlans, isEmpty);
+      expect(vm.favourites, isEmpty);
+      expect(vm.customFoods, isEmpty);
 
       // Account switch / logout clears user state
       await vm.bindSession(uid: null, isGuest: true);
