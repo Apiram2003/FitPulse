@@ -125,7 +125,7 @@ class DailyGoalProgressWidget extends StatelessWidget {
                         const SizedBox(width: AppDimensions.space8),
                         Expanded(
                           child: Text(
-                            cat.label,
+                            '${cat.label} goal',
                             style: theme.textTheme.bodyMedium,
                           ),
                         ),

@@ -426,3 +426,36 @@ screens, cross-module integrations, `fitness_goals_module_test.dart`,
 `tool/android_goals_e2e.ps1`, and documentation, and diagnosed/fixed the
 `RouteGuard` guest matrix for `/goals` and `Flexible` compact-layout wrapping,
 verified against actual tool outputs.
+
+For M07.8 (**Complete**), following owner approval of M07.7, Google
+Antigravity implemented the complete Main Dashboard and Core Module Integration
+using MVVM, Repository Pattern, Provider, and Material 3:
+- `DashboardSummaryEngine` (`lib/features/dashboard/models/dashboard_summary.dart`)
+  deriving Workout, Nutrition, Water, Sleep, Weight & BMI, 7-day Weekly Overview,
+  and Recent Activity summaries from live module ViewModels without duplicate
+  Firestore listeners.
+- `QuickAddBottomSheet` (`lib/features/dashboard/widgets/quick_add_bottom_sheet.dart`)
+  reusing existing validated module forms and enforcing `GuestAccessDialog` in
+  Guest Mode.
+- `HomeDashboardTab` (`lib/features/dashboard/views/home_dashboard_tab.dart`)
+  wired into `MainNavigationScreen` with time-appropriate greeting, date
+  navigation + `Today` shortcut, aggregated `SyncStatusIndicator`,
+  `DailyGoalProgressWidget` integration, inline water quick-add, and resilient
+  loading/error/offline states.
+- Consolidated M07 core requirements audit in
+  `docs/development/core_requirements_traceability.md` and architecture docs in
+  `docs/development/dashboard_integration.md`.
+- Verified **0** analysis issues, **192/192** Flutter tests, **29/29**
+  Firestore security blocks, **2/2** Auth+Firestore emulator tests, Android E2E
+  Dashboard verification (`tool/android_dashboard_e2e.ps1` including live
+  `75% -> 100% -> 75%` Daily Goal Progress updates) on `emulator-5554`
+  (`demo-fitpulse`), and restored the normal `fitpulse-apiram` debug APK, Light
+  mode, `font_scale=1.0`, and Wi-Fi/Data. Evidence saved under
+  `%USERPROFILE%\Documents\FitPulse-evidence\M07.8\`.
+AI contribution: Google Antigravity implemented `DashboardSummaryEngine`,
+`QuickAddBottomSheet`, `HomeDashboardTab`, `MainNavigationScreen` integration,
+`main_dashboard_module_test.dart`, `tool/android_dashboard_e2e.ps1`, and M07.8
++ traceability documentation, and diagnosed/fixed `BmiCalculator.calculate`,
+`WaterRecord.syncMetadata`, `'Dashboard'` / `'${cat.label} goal'` test
+selectors, and `scrollUntilVisible` widget test scrolling, verified against
+actual tool outputs.

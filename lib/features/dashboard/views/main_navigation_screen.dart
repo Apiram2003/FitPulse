@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/routes/route_guard.dart';
-import '../../../core/widgets/empty_state_widget.dart';
 import '../../auth/viewmodels/auth_session_controller.dart';
+import 'home_dashboard_tab.dart';
 import '../../health/views/health_dashboard_tab.dart';
 import '../../nutrition/views/nutrition_dashboard_tab.dart';
 import '../../settings/views/more_screen.dart';
@@ -37,15 +37,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   ];
   int index = 0;
   late final pages = <Widget>[
-    Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppDimensions.screenPadding),
-        child: EmptyStateWidget(
-          icon: tabs[0].$2,
-          title: tabs[0].$4,
-          description: 'This section is still in development.',
-        ),
-      ),
+    HomeDashboardTab(
+      onSelectTab: select,
+      isGuestOverride: widget.access == AccessState.guest,
     ),
     const WorkoutDashboardTab(),
     const NutritionDashboardTab(),
